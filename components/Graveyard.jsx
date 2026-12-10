@@ -1,0 +1,243 @@
+import { useState } from "react";
+import { Logo } from "./icons";
+
+const GRAVE_COUNT = 6;
+const MIN_WIDTH = 40;
+const MAX_WIDTH = 70;
+const MIN_HEIGHT = 30;
+const MAX_HEIGHT = 60;
+
+// Card/image geometry, used to aim the moonlight at the moon.
+const IMAGE_WIDTH = 400; // w-100
+const IMAGE_HEIGHT = 132; // h-33
+const IMAGE_PADDING_X = 12; // px-3
+const MOON = {
+  x: IMAGE_WIDTH - 20 - 18, // right-5 + half of size-9
+  y: 12 + 18, // top-3 + half of size-9
+};
+
+const GRAVE_TONES = [
+  {
+    grave: "bg-[#0A0B0A] border-[#363C36]",
+    cross: "bg-[#0A0B0A]",
+  },
+  {
+    grave: "bg-[#0C0E0C] border-[#2C312C]",
+    cross: "bg-[#0C0E0C]",
+  },
+  {
+    grave: "bg-[#080908] border-[#3D433D]",
+    cross: "bg-[#080908]",
+  },
+];
+
+const GRAVE_SHAPES = [
+  { name: "arch", className: "rounded-t-full" },
+  { name: "soft", className: "rounded-t-[14px]" },
+  {
+    name: "gothic",
+    className: "",
+    style: { borderRadius: "50% 50% 0 0 / 25% 25% 0 0" },
+  },
+  { name: "cross", className: "rounded-t-2xl" },
+];
+
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function shuffle(items) {
+  const copy = [...items];
+
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+
+  return copy;
+}
+
+function assignShapeAndTone(graves) {
+  const shapes = shuffle(GRAVE_SHAPES);
+  const tones = shuffle(GRAVE_TONES);
+
+  return graves.map((grave, index) => ({
+    ...grave,
+    shape: shapes[index % shapes.length],
+    tone: tones[index % tones.length],
+    depth: randInt(0, 2),
+    gap: index === 0 ? 0 : randInt(6, 14),
+  }));
+}
+
+// Every possible grave size on the width/height grid.
+const GRAVE_SIZES = Array.from(
+  { length: (MAX_WIDTH - MIN_WIDTH + 1) * (MAX_HEIGHT - MIN_HEIGHT + 1) },
+  (_, index) => ({
+    width: MIN_WIDTH + (index % (MAX_WIDTH - MIN_WIDTH + 1)),
+    height: MIN_HEIGHT + Math.floor(index / (MAX_WIDTH - MIN_WIDTH + 1)),
+  }),
+);
+
+// Compare sizes on a 0–1 scale so width and height count equally.
+function sizeDistance(a, b) {
+  const dx = (a.width - b.width) / (MAX_WIDTH - MIN_WIDTH);
+  const dy = (a.height - b.height) / (MAX_HEIGHT - MIN_HEIGHT);
+  return Math.hypot(dx, dy);
+}
+
+function rejectionGraves() {
+  // Start from a random size, then repeatedly pick whichever remaining size is
+  // farthest from all the ones already chosen (farthest-point sampling).
+  const chosen = [GRAVE_SIZES[randInt(0, GRAVE_SIZES.length - 1)]];
+
+  while (chosen.length < GRAVE_COUNT) {
+    let best = null;
+    let bestDistance = -1;
+
+    for (const candidate of GRAVE_SIZES) {
+      const nearest = chosen.reduce(
+        (min, grave) => Math.min(min, sizeDistance(candidate, grave)),
+        Infinity,
+      );
+
+      if (nearest > bestDistance) {
+        best = candidate;
+        bestDistance = nearest;
+      }
+    }
+
+    chosen.push(best);
+  }
+
+  return shuffle(chosen);
+}
+
+function createGraves() {
+  return assignShapeAndTone(rejectionGraves());
+}
+
+function Grave({ grave }) {
+  const isCross = grave.shape.name === "cross";
+  const { nx, ny, angle } = grave.light;
+
+  return (
+    <div
+      className={`relative border border-b-transparent ${grave.tone.grave} ${grave.shape.className}`}
+      style={{
+        width: `${grave.width}px`,
+        height: `${grave.height}px`,
+        marginLeft: `${grave.gap}px`,
+        transform: `translateY(-${grave.depth}px)`,
+        filter:
+          `drop-shadow(${nx * 1.5}px ${ny * 1.5}px 1px rgba(255, 255, 255, 0.55)) ` +
+          `drop-shadow(${nx * 6}px ${ny * 6}px 10px rgba(255, 255, 255, 0.22))`,
+        ...grave.shape.style,
+      }}
+    >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          borderRadius: "inherit",
+          background: `linear-gradient(${angle}deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 55%)`,
+        }}
+      />
+      {isCross && (
+        <span
+          aria-hidden="true"
+          className="absolute bottom-full left-1/2 -translate-x-1/2"
+        >
+          <span
+            className={`ml-1.25 -mb-3 block h-6 w-1.5 rounded-sm ${grave.tone.cross}`}
+          />
+          <span
+            className={`-mt-4.5 mb-1 block h-1.5 w-4 rounded-sm ${grave.tone.cross}`}
+          />
+        </span>
+      )}
+    </div>
+  );
+}
+
+function GraveyardImage({graveNum}) {
+  const [graves] = useState(createGraves);
+
+  const litGraves = graves.map((grave, index) => {
+    const left =
+      IMAGE_PADDING_X +
+      graves
+        .slice(0, index)
+        .reduce((sum, previous) => sum + previous.width + previous.gap, 0);
+    const centerX = left + grave.width / 2;
+    const centerY = IMAGE_HEIGHT - grave.height / 2;
+
+    const dx = MOON.x - centerX;
+    const dy = MOON.y - centerY;
+    const length = Math.hypot(dx, dy) || 1;
+
+    return {
+      ...grave,
+      light: {
+        nx: dx / length,
+        ny: dy / length,
+        // CSS angle: 0deg = up, 90deg = right. +180 points away from the moon.
+        angle: (Math.atan2(dx, -dy) * 180) / Math.PI + 180,
+      },
+    };
+  });
+
+  return (
+    <div className="relative overflow-hidden">
+      <div className="h-33 bg-linear-to-b from-[#0F120F] to-[#1C211C] w-full flex px-3 items-end">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-5 top-3 size-9"
+        >
+          <div className="absolute inset-0 rounded-full bg-white shadow-[0_0_30px_12px_rgba(255,255,255,0.35)]" />
+        </div>
+        {litGraves.filter((_, index) => index < graveNum).map((grave, index) => (
+          <Grave key={index} grave={grave} />
+        ))}
+      </div>
+      <div className="pointer-events-none absolute inset-0 z-40 bg-linear-to-t from-[#161916] to-transparent to-35%" />
+    </div>
+  );
+}
+
+// owner has initials and handle
+export default function GraveyardComponent({
+  title,
+  description,
+  owner,
+  count,
+}) {
+  return (
+    <article className="flex flex-col rounded-lg w-100 bg-[#161916] border border-solid border-[#232823] overflow-hidden">
+      <GraveyardImage graveNum={count} />
+      <div className="flex-col p-6">
+        <h1 className="text-3xl font-bold">{title}</h1>
+        <p className="text-sm text-[#A3A89F]">{description}</p>
+        <div className="flex justify-between pt-3">
+          <div className="inline-flex items-center gap-2 relative flex-[0_0_auto]">
+            <div
+              aria-hidden="true"
+              className="flex w-6 h-6 items-center justify-center relative bg-[#1d211d] rounded-xl border border-solid border-[#363c36]"
+            >
+              <span className="relative w-fit font-mono font-normal text-[#a5a89f] text-[10px] tracking-normal leading-4 whitespace-nowrap">
+                {owner.initials}
+              </span>
+            </div>
+            <span className="relative w-fit font-sans text-sm text-[#a5a89f] whitespace-nowrap">
+              @{owner.handle}
+            </span>
+          </div>{" "}
+          <div className="flex gap-1.5 items-center text-[#6E726A] text-sm">
+            <Logo size={16} className="relative" />
+            <p>{count} graves</p>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
