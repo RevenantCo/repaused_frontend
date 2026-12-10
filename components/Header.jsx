@@ -33,13 +33,13 @@ function NavItem({ label, href, active, admin }) {
 
 export default function Header() {
   return (
-    <header className="w-full py-4 px-10 flex justify-between">
+    <header className="w-full py-4 px-10 flex justify-between border-b border-b-[#232823]">
       <div className="flex gap-10 items-center">
         <a
           href="/"
           className="flex gap-2 italic font-[instrument-serif] text-2xl items-center"
         >
-          <Logo size={24} />
+          <Logo className={'text-[#B3E378]'} size={24} />
           RePaused
         </a>
         <div className="flex gap-3 items-center">
