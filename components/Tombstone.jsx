@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import {
   Archive,
   Calendar,
@@ -7,13 +7,11 @@ import {
   Flower,
   Ghost,
   Github,
-  Logo,
   Shield,
-  Sparkles,
   Star,
   Users,
 } from "./icons";
-import { HandHeart } from "lucide-react";
+import { Rose, HandHeart } from "lucide-react";
 
 /**
  * @typedef {Object} TombstoneAuthor
@@ -94,6 +92,94 @@ const DEFAULT_METADATA = [
   { type: "commits", label: "1.2k" },
 ];
 
+/** Every flower in the pile is the same size. */
+const ROSE_SIZE = 22;
+
+/** Never render more than this, no matter how many flowers a card has. */
+const MAX_VISIBLE_FLOWERS = 25;
+
+/** Horizontal reach of a full pile, in percent of the card width. */
+const ROSE_PILE_REACH = 26;
+
+/** How far a full pile reaches up from the base, in px. */
+const ROSE_PILE_HEIGHT = 26;
+
+/** Flower count at which the pile reaches full size. */
+const ROSE_PILE_FULL_AT = 8;
+
+/**
+ * Builds a random pile of flowers.
+ *
+ * Every flower gets its own horizontal position, height and rotation, and its
+ * stacking order comes from how high it sits: lower flowers end up in front of
+ * higher ones, so the pile keeps depth without any fixed slots.
+ *
+ * The spread grows with the number of flowers, so a single flower lands on the
+ * base near the centre and large counts fill the whole pile area.
+ *
+ * @param {number} count
+ */
+function createRosePile(count) {
+  const total = Math.min(count, MAX_VISIBLE_FLOWERS);
+  const scale = Math.min(total / ROSE_PILE_FULL_AT, 1);
+  const bandHeight = (ROSE_PILE_HEIGHT * scale) / 3;
+
+  return Array.from({ length: total }, (_, index) => {
+    // Cycle the depth bands so the base of the pile is always covered.
+    const band = index % 3;
+    const bottom = band * bandHeight + Math.random() * bandHeight;
+
+    return {
+      left: `${50 + (Math.random() * 2 - 1) * ROSE_PILE_REACH * scale}%`,
+      bottom,
+      rotate: -28 + Math.random() * 56,
+      layer: 2 - band,
+    };
+  });
+}
+
+/**
+ * Flowers laid on top of each other at the base of the tombstone.
+ *
+ * Every flower is the same size at full opacity; only the position and
+ * rotation change. The pile is generated once per mount, so it stays the same
+ * while React re-renders the card.
+ *
+ * @param {Object} props
+ * @param {number|string} props.count
+ * @param {boolean} props.resurrected
+ */
+function RosePile({ count, resurrected }) {
+  const total = Math.max(0, Number.parseInt(count, 10) || 0);
+  const [roses] = useState(() => createRosePile(total));
+
+  if (roses.length === 0) return null;
+
+  return (
+    <div aria-hidden="true" className="relative h-14 w-full shrink-0">
+      {roses.map((rose, index) => (
+        <span
+          key={index}
+          className="pointer-events-none absolute -translate-x-1/2"
+          style={{
+            left: rose.left,
+            bottom: `${rose.bottom}px`,
+            zIndex: rose.layer + 1,
+          }}
+        >
+          <span className="block" style={{ rotate: `${rose.rotate}deg` }}>
+            <Rose
+              size={ROSE_SIZE}
+              strokeWidth={1.5}
+              className={`block ${resurrected && index % 2 === 1 ? "text-[#E9A55B]" : "text-[#B85C55]"}`}
+            />
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function MetadataItem({ item }) {
   const Icon = item.icon ?? METADATA_ICONS[item.type] ?? FALLBACK_METADATA_ICON;
 
@@ -147,7 +233,7 @@ export function TombstoneComponent({
     <article
       {...props}
       aria-labelledby={titleId}
-      className={`${status.border} flex flex-col w-80 items-center relative rounded-[160px_160px_16px_16px] overflow-hidden border border-solid bg-[linear-gradient(180deg,rgba(32,36,32,1)_0%,rgba(19,22,19,1)_100%)] ${className}`}
+      className={`${status.border} group flex flex-col w-80 items-center relative rounded-[160px_160px_16px_16px] overflow-hidden border border-solid bg-[linear-gradient(180deg,rgba(32,36,32,1)_0%,rgba(19,22,19,1)_100%)] ${className}`}
     >
       <header className="flex flex-col items-center gap-2.5 pt-11 pb-5 px-7 relative self-stretch w-full flex-[0_0_auto]">
         {resurrected ? (
@@ -183,6 +269,7 @@ export function TombstoneComponent({
           </div>
         )}
       </header>
+      <RosePile count={flowers} resurrected={resurrected} />
       <footer className="flex items-center justify-between px-5 py-3.5 relative self-stretch w-full flex-[0_0_auto] border-t [border-top-style:solid] border-[#232823]">
         <div className="inline-flex items-center gap-2 relative flex-[0_0_auto]">
           <div
