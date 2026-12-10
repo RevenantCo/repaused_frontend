@@ -1,16 +1,19 @@
-import { useId } from 'react';
+import { useId } from "react";
 import {
   Archive,
   Calendar,
   Commit,
   Download,
   Flower,
+  Ghost,
   Github,
   Logo,
   Shield,
+  Sparkles,
   Star,
   Users,
-} from './icons';
+} from "./icons";
+import { HandHeart } from "lucide-react";
 
 /**
  * @typedef {Object} TombstoneAuthor
@@ -62,33 +65,33 @@ const FALLBACK_METADATA_ICON = Archive;
  */
 const STATUS = {
   resurrected: {
-    label: 'resurrected',
-    accent: 'text-[#b3e378]',
-    border: 'border-[#b3e378]',
+    label: "resurrected",
+    accent: "text-[#b3e378]",
+    border: "border-[#b3e378]",
   },
   buried: {
-    label: 'dead',
-    accent: 'text-[#e9a55b]',
-    border: 'border-[#363c36]',
+    label: "dead",
+    accent: "text-[#e9a55b]",
+    border: "border-[#363c36]",
   },
 };
 
 const DEFAULT_PROJECT = {
-  title: 'Tamagotchi.js',
-  period: '2021 — 2023',
+  title: "Tamagotchi.js",
+  period: "2021 — 2023",
   resurrected: true,
   epitaph: '"It was going to be the next Notion. For pets."',
   author: {
-    initials: 'GW',
-    handle: '@ghostwriter',
+    initials: "GW",
+    handle: "@ghostwriter",
   },
-  flowers: '248',
+  flowers: "248",
 };
 
 const DEFAULT_METADATA = [
-  { type: 'language', label: 'JavaScript', color: '#3077c6' },
-  { type: 'stars', label: '42' },
-  { type: 'commits', label: '1.2k' },
+  { type: "language", label: "JavaScript", color: "#3077c6" },
+  { type: "stars", label: "42" },
+  { type: "commits", label: "1.2k" },
 ];
 
 function MetadataItem({ item }) {
@@ -96,11 +99,11 @@ function MetadataItem({ item }) {
 
   return (
     <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 relative flex-[0_0_auto] bg-[#1d211d] rounded-md overflow-hidden border border-solid border-[#232823]">
-      {item.type === 'language' ? (
+      {item.type === "language" ? (
         <span
           aria-hidden="true"
           className="relative w-2 h-2 rounded"
-          style={{ backgroundColor: item.color ?? '#3077c6' }}
+          style={{ backgroundColor: item.color ?? "#3077c6" }}
         />
       ) : (
         <Icon size={12} className="relative text-[#a5a89f]" />
@@ -126,7 +129,7 @@ function MetadataItem({ item }) {
 export function TombstoneComponent({
   project = DEFAULT_PROJECT,
   metadata = DEFAULT_METADATA,
-  className = '',
+  className = "",
   ...props
 }) {
   const titleId = useId();
@@ -135,8 +138,8 @@ export function TombstoneComponent({
     period,
     resurrected = false,
     epitaph,
-    author = { initials: '', handle: '' },
-    flowers = '0',
+    author = { initials: "", handle: "" },
+    flowers = "0",
   } = project;
   const status = resurrected ? STATUS.resurrected : STATUS.buried;
 
@@ -147,8 +150,14 @@ export function TombstoneComponent({
       className={`${status.border} flex flex-col w-80 items-center relative rounded-[160px_160px_16px_16px] overflow-hidden border border-solid bg-[linear-gradient(180deg,rgba(32,36,32,1)_0%,rgba(19,22,19,1)_100%)] ${className}`}
     >
       <header className="flex flex-col items-center gap-2.5 pt-11 pb-5 px-7 relative self-stretch w-full flex-[0_0_auto]">
-        <Logo size={20} className="relative" />
-        <div className={`relative w-fit font-mono text-[11px] leading-4 font-medium tracking-[0.08em] ${status.accent} text-center whitespace-nowrap uppercase`}>
+        {resurrected ? (
+          <HandHeart size={20} className="relative text-[#B3E378]" />
+        ) : (
+          <Ghost size={20} className="relative text-[#6E726A]" />
+        )}
+        <div
+          className={`relative w-fit font-mono text-[11px] leading-4 font-medium tracking-[0.08em] ${status.accent} text-center whitespace-nowrap uppercase`}
+        >
           {status.label}
         </div>
         <h1
