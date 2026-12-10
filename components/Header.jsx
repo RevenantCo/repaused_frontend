@@ -44,15 +44,17 @@ export default function Header() {
         </a>
         <div className="flex gap-3 items-center">
           <NavItem href="/explore" label="Explore" active />
-          <NavItem href="/ressurected" label="Ressurected" />
+          <NavItem href="/resurrected" label="Resurrected" />
           <NavItem href="/how" label="How it works" />
-          {loggedIn && user.admin && <NavItem href="" label="Admin" admin />}
+          {loggedIn && user.admin && (
+            <NavItem href="/admin" label="Admin" admin />
+          )}
         </div>
       </div>
       {loggedIn ? (
         <div className="flex gap-3 items-center">
-          <Button href="/burry-project" icon={<Shovel />}>
-            Burry a project
+          <Button href="/bury-project" icon={<Shovel />}>
+            Bury a project
           </Button>
           <div
             aria-hidden="true"
@@ -65,7 +67,7 @@ export default function Header() {
         </div>
       ) : (
         <div className="flex gap-3">
-          <Button href="/signup" filled={false}>
+          <Button href="/signin" filled={false}>
             Log in
           </Button>
           <Button href="/signup">Sign up</Button>
