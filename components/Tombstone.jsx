@@ -10,7 +10,7 @@ import {
   Shield,
   Star,
   Users,
-} from '../../components/icons';
+} from './icons';
 
 /**
  * @typedef {Object} TombstoneAuthor
@@ -147,13 +147,13 @@ export function TombstoneComponent({
       className={`${status.border} flex flex-col w-80 items-center relative rounded-[160px_160px_16px_16px] overflow-hidden border border-solid bg-[linear-gradient(180deg,rgba(32,36,32,1)_0%,rgba(19,22,19,1)_100%)] ${className}`}
     >
       <header className="flex flex-col items-center gap-2.5 pt-11 pb-5 px-7 relative self-stretch w-full flex-[0_0_auto]">
-        <Logo size={20} className="relative text-[#ece8df]" />
+        <Logo size={20} className="relative" />
         <div className={`relative w-fit font-mono text-[11px] leading-4 font-medium tracking-[0.08em] ${status.accent} text-center whitespace-nowrap uppercase`}>
           {status.label}
         </div>
         <h1
           id={titleId}
-          className="relative self-stretch font-serif font-normal text-[#ece8df] text-[34px] text-center tracking-[-1.00px] leading-9.5"
+          className="relative self-stretch font-serif font-normal text-[34px] text-center tracking-[-1.00px] leading-9.5"
         >
           {title}
         </h1>
@@ -193,7 +193,7 @@ export function TombstoneComponent({
           className="inline-flex items-center gap-2 pl-3 pr-3.5 py-1.75 relative flex-[0_0_auto] bg-[#1d211d] rounded-[999px] border border-solid border-[#363c36]"
         >
           <Flower size={16} className="relative text-[#a5a89f]" />
-          <span className="relative w-fit font-mono text-xs text-[#ece8df] whitespace-nowrap">
+          <span className="relative w-fit font-mono text-xs whitespace-nowrap">
             {flowers}
           </span>
         </div>
