@@ -1,0 +1,203 @@
+import { useId } from 'react';
+import {
+  Archive,
+  Calendar,
+  Commit,
+  Download,
+  Flower,
+  Github,
+  Logo,
+  Shield,
+  Star,
+  Users,
+} from '../../components/icons';
+
+/**
+ * @typedef {Object} TombstoneAuthor
+ * @property {string} initials
+ * @property {string} handle
+ */
+
+/**
+ * @typedef {Object} TombstoneProject
+ * @property {string} title
+ * @property {string} period
+ * @property {boolean} resurrected
+ * @property {string} epitaph
+ * @property {TombstoneAuthor} author
+ * @property {number|string} flowers
+ */
+
+/**
+ * One metadata chip (language, stars, commits, ...).
+ *
+ * @typedef {Object} ProjectMetadata
+ * @property {string} type       Key into METADATA_ICONS; "language" renders a dot.
+ * @property {string} label      Text shown inside the chip.
+ * @property {string} [color]    Dot colour for type "language".
+ * @property {React.ComponentType<{ size?: number, className?: string }>} [icon]
+ *                               Explicit icon override for this chip.
+ */
+
+/** Any metadata type can reuse one of these icons by name. */
+const METADATA_ICONS = {
+  stars: Star,
+  commits: Commit,
+  commit: Commit,
+  updated: Calendar,
+  calendar: Calendar,
+  license: Shield,
+  downloads: Download,
+  watchers: Users,
+  comments: Github,
+};
+
+const FALLBACK_METADATA_ICON = Archive;
+
+/**
+ * Visual treatment for the two tombstone states.
+ *
+ * The class names have to be written out in full: Tailwind scans source text,
+ * so a computed class such as `border-[${color}]` would never be generated.
+ */
+const STATUS = {
+  resurrected: {
+    label: 'resurrected',
+    accent: 'text-[#b3e378]',
+    border: 'border-[#b3e378]',
+  },
+  buried: {
+    label: 'dead',
+    accent: 'text-[#e9a55b]',
+    border: 'border-[#363c36]',
+  },
+};
+
+const DEFAULT_PROJECT = {
+  title: 'Tamagotchi.js',
+  period: '2021 — 2023',
+  resurrected: true,
+  epitaph: '"It was going to be the next Notion. For pets."',
+  author: {
+    initials: 'GW',
+    handle: '@ghostwriter',
+  },
+  flowers: '248',
+};
+
+const DEFAULT_METADATA = [
+  { type: 'language', label: 'JavaScript', color: '#3077c6' },
+  { type: 'stars', label: '42' },
+  { type: 'commits', label: '1.2k' },
+];
+
+function MetadataItem({ item }) {
+  const Icon = item.icon ?? METADATA_ICONS[item.type] ?? FALLBACK_METADATA_ICON;
+
+  return (
+    <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 relative flex-[0_0_auto] bg-[#1d211d] rounded-md overflow-hidden border border-solid border-[#232823]">
+      {item.type === 'language' ? (
+        <span
+          aria-hidden="true"
+          className="relative w-2 h-2 rounded"
+          style={{ backgroundColor: item.color ?? '#3077c6' }}
+        />
+      ) : (
+        <Icon size={12} className="relative text-[#a5a89f]" />
+      )}
+      <span className="relative w-fit font-mono text-xs text-[#a5a89f] whitespace-nowrap">
+        {item.label}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Tombstone card for one abandoned project.
+ *
+ * Everything shown on the card comes from props, so it can be reused for real
+ * data; the demo content in DEFAULT_PROJECT / DEFAULT_METADATA is only a fallback.
+ *
+ * @param {Object} props
+ * @param {TombstoneProject} [props.project]
+ * @param {ProjectMetadata[]} [props.metadata]
+ * @param {string} [props.className]
+ */
+export function TombstoneComponent({
+  project = DEFAULT_PROJECT,
+  metadata = DEFAULT_METADATA,
+  className = '',
+  ...props
+}) {
+  const titleId = useId();
+  const {
+    title,
+    period,
+    resurrected = false,
+    epitaph,
+    author = { initials: '', handle: '' },
+    flowers = '0',
+  } = project;
+  const status = resurrected ? STATUS.resurrected : STATUS.buried;
+
+  return (
+    <article
+      {...props}
+      aria-labelledby={titleId}
+      className={`${status.border} flex flex-col w-80 items-center relative rounded-[160px_160px_16px_16px] overflow-hidden border border-solid bg-[linear-gradient(180deg,rgba(32,36,32,1)_0%,rgba(19,22,19,1)_100%)] ${className}`}
+    >
+      <header className="flex flex-col items-center gap-2.5 pt-11 pb-5 px-7 relative self-stretch w-full flex-[0_0_auto]">
+        <Logo size={20} className="relative text-[#ece8df]" />
+        <div className={`relative w-fit font-mono text-[11px] leading-4 font-medium tracking-[0.08em] ${status.accent} text-center whitespace-nowrap uppercase`}>
+          {status.label}
+        </div>
+        <h1
+          id={titleId}
+          className="relative self-stretch font-serif font-normal text-[#ece8df] text-[34px] text-center tracking-[-1.00px] leading-9.5"
+        >
+          {title}
+        </h1>
+        <div className="relative w-fit font-mono text-xs text-[#6e726a] text-center whitespace-nowrap">
+          {period}
+        </div>
+        <p className="relative self-stretch font-serif font-normal italic text-[#a5a89f] text-lg text-center tracking-normal leading-6.25">
+          {epitaph}
+        </p>
+        {metadata.length > 0 && (
+          <div
+            aria-label="Project metadata"
+            className="inline-flex items-center gap-1.5 pt-1.5 pb-0 px-0 relative flex-[0_0_auto] ml-[-5.50px] mr-[-5.50px]"
+          >
+            {metadata.map((item) => (
+              <MetadataItem key={`${item.type}-${item.label}`} item={item} />
+            ))}
+          </div>
+        )}
+      </header>
+      <footer className="flex items-center justify-between px-5 py-3.5 relative self-stretch w-full flex-[0_0_auto] border-t [border-top-style:solid] border-[#232823]">
+        <div className="inline-flex items-center gap-2 relative flex-[0_0_auto]">
+          <div
+            aria-hidden="true"
+            className="flex w-6 h-6 items-center justify-center relative bg-[#1d211d] rounded-xl border border-solid border-[#363c36]"
+          >
+            <span className="relative w-fit font-mono font-normal text-[#a5a89f] text-[10px] tracking-normal leading-4 whitespace-nowrap">
+              {author.initials}
+            </span>
+          </div>
+          <span className="relative w-fit font-sans text-sm text-[#a5a89f] whitespace-nowrap">
+            {author.handle}
+          </span>
+        </div>
+        <div
+          aria-label={`${flowers} flowers given`}
+          className="inline-flex items-center gap-2 pl-3 pr-3.5 py-1.75 relative flex-[0_0_auto] bg-[#1d211d] rounded-[999px] border border-solid border-[#363c36]"
+        >
+          <Flower size={16} className="relative text-[#a5a89f]" />
+          <span className="relative w-fit font-mono text-xs text-[#ece8df] whitespace-nowrap">
+            {flowers}
+          </span>
+        </div>
+      </footer>
+    </article>
+  );
+}
