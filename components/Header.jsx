@@ -1,0 +1,76 @@
+import Button from "./Button";
+import { Logo, Shield, Shovel } from "./icons";
+
+//mock selector for logged user variables/checks
+const loggedIn = true;
+const user = {
+  initials: `PB`,
+  admin: true,
+};
+
+function NavItem({ label, href, active, admin }) {
+  if (admin) {
+    return (
+      <a
+        href={href}
+        className={`text-[#E9A55B] flex items-center gap-1 px-2 py-1 border-b transition-colors hover:border-[#E9A55B] group ${active ? "font-semibold" : "border-b-transparent"}`}
+      >
+        <Shield className={active ? "fill-current": "group-hover:fill-current transition-all"} size={20} />
+        {label}
+      </a>
+    );
+  }
+
+  return (
+    <a
+      href={href}
+      className={`px-2 py-1 border-b transition-colors hover:border-b-white ${active ? "font-semibold" : "border-b-transparent"}`}
+    >
+      {label}
+    </a>
+  );
+}
+
+export default function Header() {
+  return (
+    <header className="w-full py-4 px-10 flex justify-between">
+      <div className="flex gap-10 items-center">
+        <a
+          href="/"
+          className="flex gap-2 italic font-[instrument-serif] text-2xl items-center"
+        >
+          <Logo size={24} />
+          RePaused
+        </a>
+        <div className="flex gap-3 items-center">
+          <NavItem href="/explore" label="Explore" active />
+          <NavItem href="/ressurected" label="Ressurected" />
+          <NavItem href="/how" label="How it works" />
+          {loggedIn && user.admin && <NavItem href="" label="Admin" admin />}
+        </div>
+      </div>
+      {loggedIn ? (
+        <div className="flex gap-3 items-center">
+          <Button href="/burry-project" icon={<Shovel />}>
+            Burry a project
+          </Button>
+          <div
+            aria-hidden="true"
+            className="flex size-10 items-center justify-center relative bg-[#1d211d] rounded-full border border-solid border-[#363c36]"
+          >
+            <span className="relative w-fit font-mono font-normal text-[#a5a89f] text-1xl">
+              {user.initials}
+            </span>
+          </div>
+        </div>
+      ) : (
+        <div className="flex gap-3">
+          <Button href="/signup" filled={false}>
+            Log in
+          </Button>
+          <Button href="/signup">Sign up</Button>
+        </div>
+      )}
+    </header>
+  );
+}
