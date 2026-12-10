@@ -1,8 +1,22 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import SignUp from "./pages/SignUp";
-import { TombstoneComponent } from "../components/Tombstone";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import { TombstoneComponent } from "../components/Tombstone";
+import {
+  Admin,
+  BuryProject,
+  Dashboard,
+  Explore,
+  Graveyard,
+  Guidelines,
+  HowItWorks,
+  NotFound,
+  Privacy,
+  Project,
+  Resurrected,
+  SignIn,
+  SignUp,
+} from "./pages";
 
 function App() {
   return (
@@ -11,6 +25,18 @@ function App() {
       <Routes>
         <Route path="/" element={<TombstoneComponent />} />
         <Route path="/signup" element={<SignUp />} />
+        <Route path="/signin" element={<SignIn />} />
+        <Route path="/explore" element={<Explore />} />
+        <Route path="/resurrected" element={<Resurrected />} />
+        <Route path="/how" element={<HowItWorks />} />
+        <Route path="/guidelines" element={<Guidelines />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/bury-project" element={<BuryProject />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/admin" element={<Admin />} />
+        <Route path="/graveyards/:id" element={<Graveyard />} />
+        <Route path="/projects/:id" element={<Project />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />
     </BrowserRouter>
