@@ -98,6 +98,9 @@ const ROSE_SIZE = 22;
 /** Never render more than this, no matter how many flowers a card has. */
 const MAX_VISIBLE_FLOWERS = 25;
 
+/** Minimum distance between two flower positions, in px. */
+const MIN_SEPARATION = ROSE_SIZE;
+
 /** Horizontal range of the candidate positions, in percent. */
 const ROSE_PILE_LEFT = 24;
 const ROSE_PILE_RIGHT = 76;
@@ -106,7 +109,7 @@ const ROSE_PILE_RIGHT = 76;
 const ROSE_PILE_HEIGHT = 26;
 
 /** Steps between candidate positions. */
-const ROSE_PILE_STEP_X = 8;
+const ROSE_PILE_STEP_X = 4;
 const ROSE_PILE_STEP_Y = 5;
 
 /** Every distinct spot the pile can hold. */
@@ -136,11 +139,62 @@ function positionDistance(a, b) {
 }
 
 /**
- * Picks the flowers that are as far apart as possible.
+ * Distance from a candidate to its closest chosen position.
+ */
+function nearestDistanceToChosen(candidate, chosen) {
+  return chosen.reduce(
+    (min, placed) => Math.min(min, positionDistance(candidate, placed)),
+    Infinity,
+  );
+}
+
+/**
+ * Picks the spot that is at least MIN_SEPARATION away from every chosen
+ * flower, preferring the one with the largest distance. When no such spot
+ * exists, falls back to the farthest one (overlap).
+ */
+function pickSpot(chosen) {
+  let best = null;
+  let bestDistance = -1;
+
+  for (const candidate of ROSE_CANDIDATES) {
+    if (chosen.includes(candidate)) continue;
+
+    const nearest = nearestDistanceToChosen(candidate, chosen);
+    if (nearest < MIN_SEPARATION) continue;
+
+    if (nearest > bestDistance) {
+      best = candidate;
+      bestDistance = nearest;
+    }
+  }
+
+  if (best !== null) return best;
+
+  // Every remaining spot would overlap; take the farthest one anyway.
+  let fallback = null;
+  let fallbackDistance = -1;
+
+  for (const candidate of ROSE_CANDIDATES) {
+    if (chosen.includes(candidate)) continue;
+
+    const nearest = nearestDistanceToChosen(candidate, chosen);
+    if (nearest > fallbackDistance) {
+      fallback = candidate;
+      fallbackDistance = nearest;
+    }
+  }
+
+  return fallback;
+}
+
+/**
+ * Picks the flowers that are as far apart as possible without forcing
+ * overlaps whenever other spots are still available.
  *
  * Greedy farthest-point sampling: each new spot is the one whose distance to
- * the closest spot already chosen is the largest. Overlapping only happens
- * when the count exceeds the number of distinct spots.
+ * the closest spot already chosen is the largest, but spots that would be
+ * closer than MIN_SEPARATION to an existing flower are skipped first.
  *
  * @param {number} count
  */
@@ -165,24 +219,9 @@ function createRosePile(count) {
   const chosen = [first];
 
   while (chosen.length < total) {
-    let spot = null;
-    let spotDistance = -1;
-
-    for (const candidate of ROSE_CANDIDATES) {
-      if (chosen.includes(candidate)) continue;
-
-      const nearest = chosen.reduce(
-        (min, placed) => Math.min(min, positionDistance(candidate, placed)),
-        Infinity,
-      );
-
-      if (nearest > spotDistance) {
-        spot = candidate;
-        spotDistance = nearest;
-      }
-    }
-
-    if (spot !== null) chosen.push(spot);
+    const spot = pickSpot(chosen);
+    if (spot === null) break;
+    chosen.push(spot);
   }
 
   return chosen.map((rose) => ({
