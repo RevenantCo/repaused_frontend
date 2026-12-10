@@ -98,44 +98,100 @@ const ROSE_SIZE = 22;
 /** Never render more than this, no matter how many flowers a card has. */
 const MAX_VISIBLE_FLOWERS = 25;
 
-/** Horizontal reach of a full pile, in percent of the card width. */
-const ROSE_PILE_REACH = 26;
+/** Horizontal range of the candidate positions, in percent. */
+const ROSE_PILE_LEFT = 24;
+const ROSE_PILE_RIGHT = 76;
 
-/** How far a full pile reaches up from the base, in px. */
+/** Vertical range of the candidate positions, in px. */
 const ROSE_PILE_HEIGHT = 26;
 
-/** Flower count at which the pile reaches full size. */
-const ROSE_PILE_FULL_AT = 8;
+/** Steps between candidate positions. */
+const ROSE_PILE_STEP_X = 8;
+const ROSE_PILE_STEP_Y = 5;
+
+/** Every distinct spot the pile can hold. */
+const ROSE_CANDIDATES = (() => {
+  const positions = [];
+
+  for (let bottom = 0; bottom <= ROSE_PILE_HEIGHT; bottom += ROSE_PILE_STEP_Y) {
+    for (let left = ROSE_PILE_LEFT; left <= ROSE_PILE_RIGHT; left += ROSE_PILE_STEP_X) {
+      positions.push({ left, bottom });
+    }
+  }
+
+  return positions;
+})();
+
+/** Card width, in px, so positions can be compared in pixels. */
+const CARD_WIDTH = 320;
 
 /**
- * Builds a random pile of flowers.
+ * Distance between two candidate positions, in px.
+ */
+function positionDistance(a, b) {
+  const ax = (a.left / 100) * CARD_WIDTH;
+  const bx = (b.left / 100) * CARD_WIDTH;
+
+  return Math.hypot(ax - bx, a.bottom - b.bottom);
+}
+
+/**
+ * Picks the flowers that are as far apart as possible.
  *
- * Every flower gets its own horizontal position, height and rotation, and its
- * stacking order comes from how high it sits: lower flowers end up in front of
- * higher ones, so the pile keeps depth without any fixed slots.
- *
- * The spread grows with the number of flowers, so a single flower lands on the
- * base near the centre and large counts fill the whole pile area.
+ * Greedy farthest-point sampling: each new spot is the one whose distance to
+ * the closest spot already chosen is the largest. Overlapping only happens
+ * when the count exceeds the number of distinct spots.
  *
  * @param {number} count
  */
 function createRosePile(count) {
-  const total = Math.min(count, MAX_VISIBLE_FLOWERS);
-  const scale = Math.min(total / ROSE_PILE_FULL_AT, 1);
-  const bandHeight = (ROSE_PILE_HEIGHT * scale) / 3;
+  const total = Math.min(count, MAX_VISIBLE_FLOWERS, ROSE_CANDIDATES.length);
+  if (total <= 0) return [];
 
-  return Array.from({ length: total }, (_, index) => {
-    // Cycle the depth bands so the base of the pile is always covered.
-    const band = index % 3;
-    const bottom = band * bandHeight + Math.random() * bandHeight;
+  // Start with the spot closest to the centre of the pile.
+  let first = ROSE_CANDIDATES[0];
+  let firstDistance = Infinity;
+  for (const candidate of ROSE_CANDIDATES) {
+    const distance = positionDistance(
+      candidate,
+      { left: 50, bottom: ROSE_PILE_HEIGHT / 2 },
+    );
+    if (distance < firstDistance) {
+      first = candidate;
+      firstDistance = distance;
+    }
+  }
 
-    return {
-      left: `${50 + (Math.random() * 2 - 1) * ROSE_PILE_REACH * scale}%`,
-      bottom,
-      rotate: -28 + Math.random() * 56,
-      layer: 2 - band,
-    };
-  });
+  const chosen = [first];
+
+  while (chosen.length < total) {
+    let spot = null;
+    let spotDistance = -1;
+
+    for (const candidate of ROSE_CANDIDATES) {
+      if (chosen.includes(candidate)) continue;
+
+      const nearest = chosen.reduce(
+        (min, placed) => Math.min(min, positionDistance(candidate, placed)),
+        Infinity,
+      );
+
+      if (nearest > spotDistance) {
+        spot = candidate;
+        spotDistance = nearest;
+      }
+    }
+
+    if (spot !== null) chosen.push(spot);
+  }
+
+  return chosen.map((rose) => ({
+    left: rose.left,
+    bottom: rose.bottom,
+    rotate: -28 + Math.random() * 56,
+    // Lower flowers sit in front of higher ones.
+    layer: 2 - Math.min(Math.floor(rose.bottom / (ROSE_PILE_HEIGHT / 3)), 2),
+  }));
 }
 
 /**
@@ -162,7 +218,7 @@ function RosePile({ count, resurrected }) {
           key={index}
           className="pointer-events-none absolute -translate-x-1/2"
           style={{
-            left: rose.left,
+            left: `${rose.left}%`,
             bottom: `${rose.bottom}px`,
             zIndex: rose.layer + 1,
           }}
