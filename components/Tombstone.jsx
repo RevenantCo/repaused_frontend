@@ -190,9 +190,9 @@ export function TombstoneComponent({
         </div>
         <div
           aria-label={`${flowers} flowers given`}
-          className="inline-flex items-center gap-2 pl-3 pr-3.5 py-1.75 relative flex-[0_0_auto] bg-[#1d211d] rounded-[999px] border border-solid border-[#363c36]"
+          className={`inline-flex items-center gap-2 pl-3 pr-3.5 py-1.75 relative flex-[0_0_auto] rounded-[999px] border border-solid ${resurrected ? "bg-[#2A1D10] border-[#E9A55B] text-[#E9A55B]" : "bg-[#1d211d] border-[#363c36] text-[#a5a89f]"}`}
         >
-          <Flower size={16} className="relative text-[#a5a89f]" />
+          <Flower size={16} className={`relative`} />
           <span className="relative w-fit font-mono text-xs whitespace-nowrap">
             {flowers}
           </span>
