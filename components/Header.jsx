@@ -1,4 +1,5 @@
 import Button from "./Button";
+import { useLocation } from "react-router-dom";
 import { Logo, Shield, Shovel } from "./icons";
 
 //mock selector for logged user variables/checks
@@ -32,6 +33,13 @@ function NavItem({ label, href, active, admin }) {
 }
 
 export default function Header() {
+  const location = useLocation();
+
+  // A nav item is active on its own route or any sub-route.
+  const isActive = (href) =>
+    location.pathname === href ||
+    location.pathname.startsWith(`${href}/`);
+
   return (
     <header className="w-full py-4 px-10 flex justify-between border-b border-b-[#232823]">
       <div className="flex gap-10 items-center">
@@ -43,11 +51,11 @@ export default function Header() {
           RePaused
         </a>
         <div className="flex gap-3 items-center">
-          <NavItem href="/explore" label="Explore" active />
-          <NavItem href="/resurrected" label="Resurrected" />
-          <NavItem href="/how" label="How it works" />
+          <NavItem href="/explore" label="Explore" active={isActive("/explore")} />
+          <NavItem href="/resurrected" label="Resurrected" active={isActive("/resurrected")} />
+          <NavItem href="/how" label="How it works" active={isActive("/how")} />
           {loggedIn && user.admin && (
-            <NavItem href="/admin" label="Admin" admin />
+            <NavItem href="/admin" label="Admin" admin active={isActive("/admin")} />
           )}
         </div>
       </div>
