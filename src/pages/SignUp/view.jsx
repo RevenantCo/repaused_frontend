@@ -1,19 +1,21 @@
 import { Link } from "react-router-dom";
 
 const FIELDS = [
-  { name: "username", label: "Username:", type: "text" },
-  { name: "name", label: "Full name:", type: "text" },
-  { name: "email", label: "Email:", type: "email" },
-  { name: "githubUser", label: "Github username:", type: "text" },
-  { name: "password", label: "Password:", type: "password" },
-  { name: "passwordConfirm", label: "Confirm password:", type: "password" },
+  { name: "username", label: "Username:", type: "text", autoComplete: "username" },
+  { name: "name", label: "Full name:", type: "text", autoComplete: "name" },
+  { name: "email", label: "Email:", type: "email", autoComplete: "email" },
+  { name: "githubUser", label: "Github username:", type: "text", autoComplete: "off" },
+  { name: "password", label: "Password:", type: "password", autoComplete: "new-password" },
+  { name: "passwordConfirm", label: "Confirm password:", type: "password", autoComplete: "new-password" },
 ];
 
 export default function SignUpView({
   form,
   errors,
   formError,
+  successMessage,
   saving,
+  submitDisabled,
   handleChange,
   handleSubmit,
 }) {
@@ -25,12 +27,30 @@ export default function SignUpView({
         </div>
 
         <div className="authContent">
-          {formError && <p className="authError">{formError}</p>}
+          {formError && (
+            <p className="authError" role="alert">
+              {formError}
+            </p>
+          )}
+          {successMessage && (
+            <p className="authSuccess" role="status">
+              {successMessage}
+            </p>
+          )}
 
-          <form onSubmit={handleSubmit} className="authForm">
-            {FIELDS.map(({ name, label, type }) => (
+          <p className="authRequiredNote">
+            <span aria-hidden="true">*</span> All fields are required.
+          </p>
+
+          <form onSubmit={handleSubmit} className="authForm" noValidate>
+            {FIELDS.map(({ name, label, type, autoComplete }) => (
               <div className="authField" key={name}>
-                <label htmlFor={name}>{label}</label>
+                <label htmlFor={name}>
+                  {label}{" "}
+                  <span className="authRequired" aria-hidden="true">
+                    *
+                  </span>
+                </label>
                 {name === "password" && (
                   <p id="password-hint" className="authFieldHint">
                     Use at least 8 characters, including one uppercase letter,
@@ -44,7 +64,9 @@ export default function SignUpView({
                   value={form[name]}
                   onChange={handleChange}
                   required
+                  autoComplete={autoComplete}
                   className={errors[name] ? "authInputInvalid" : undefined}
+                  aria-required="true"
                   aria-invalid={Boolean(errors[name])}
                   aria-describedby={
                     [
@@ -66,7 +88,8 @@ export default function SignUpView({
             <button
               type="submit"
               className="authSubmitButton"
-              disabled={saving}
+              disabled={submitDisabled}
+              aria-busy={saving}
             >
               {saving ? "Creating account..." : "Sign up"}
             </button>
