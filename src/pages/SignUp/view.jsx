@@ -19,18 +19,24 @@ export default function SignUpView({
 }) {
   return (
     <main className="auth">
-      <section className="emailSection authSection">
-        <div className="emailTitleContainer">
-          <h2 className="emailTitle">Sign up</h2>
+      <section className="authCard authSection">
+        <div className="authTitleContainer">
+          <h2 className="authTitle">Sign up</h2>
         </div>
 
-        <div className="emailContainer">
+        <div className="authContent">
           {formError && <p className="authError">{formError}</p>}
 
-          <form onSubmit={handleSubmit} className="contactForm">
+          <form onSubmit={handleSubmit} className="authForm">
             {FIELDS.map(({ name, label, type }) => (
-              <div className="formField" key={name}>
+              <div className="authField" key={name}>
                 <label htmlFor={name}>{label}</label>
+                {name === "password" && (
+                  <p id="password-hint" className="authFieldHint">
+                    Use at least 8 characters, including one uppercase letter,
+                    one lowercase letter, and one number.
+                  </p>
+                )}
                 <input
                   id={name}
                   type={type}
@@ -38,12 +44,19 @@ export default function SignUpView({
                   value={form[name]}
                   onChange={handleChange}
                   required
-                  className={errors[name] ? "inputInvalid" : undefined}
+                  className={errors[name] ? "authInputInvalid" : undefined}
                   aria-invalid={Boolean(errors[name])}
-                  aria-describedby={errors[name] ? `${name}-error` : undefined}
+                  aria-describedby={
+                    [
+                      name === "password" ? "password-hint" : null,
+                      errors[name] ? `${name}-error` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" ") || undefined
+                  }
                 />
                 {errors[name] && (
-                  <p className="fieldError" id={`${name}-error`}>
+                  <p className="authFieldError" id={`${name}-error`}>
                     {errors[name]}
                   </p>
                 )}
@@ -52,7 +65,7 @@ export default function SignUpView({
 
             <button
               type="submit"
-              className="formSubmitButton"
+              className="authSubmitButton"
               disabled={saving}
             >
               {saving ? "Creating account..." : "Sign up"}

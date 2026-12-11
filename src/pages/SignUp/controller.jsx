@@ -1,11 +1,23 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-// import { createUser } from "../../services/usersService";
+import { register } from "../../../services/auth";
 
 function validate(form) {
   const errors = {};
   if (form.password !== form.passwordConfirm) {
     errors.passwordConfirm = "Passwords do not match.";
+  }
+  if (form.password.length < 8) {
+    errors.password = "Password must be at least 8 characters long.";
+  }
+  if (!/[A-Z]/.test(form.password)) {
+    errors.password = "Password must contain at least one uppercase letter.";
+  }
+  if (!/[a-z]/.test(form.password)) {
+    errors.password = "Password must contain at least one lowercase letter.";
+  }
+  if (!/[0-9]/.test(form.password)) {
+    errors.password = "Password must contain at least one number";
   }
   return errors;
 }
@@ -47,7 +59,7 @@ export default function UseSignUpController() {
 
     try {
       const { passwordConfirm, ...userData } = form;
-      // await createUser(userData);
+      await register(userData);
       navigate("/signin");
     } catch (err) {
       if (err.fields) {
