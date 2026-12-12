@@ -66,7 +66,7 @@ function mapServerErrors(fields) {
   const mapped = {};
   const unmatched = [];
 
-  for (const [ley, value] of Object.entries(fields)) {
+  for (const [key, value] of Object.entries(fields)) {
     const message = Array.isArray(value)
       ? value.join(" ")
       : typeof value === "string"
@@ -108,7 +108,9 @@ export default function UseSignUpController() {
 
     setErrors((current) => {
       if (!current[name]) return current;
-      return resizeTo;
+      const next = { ...current };
+      delete next[name];
+      return next;
     });
   }
 
