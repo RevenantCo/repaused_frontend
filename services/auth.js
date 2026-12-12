@@ -17,13 +17,24 @@ export function register({ name, nickname, github_username, email, password }) {
  * Log in with nickname + password.
  * POST /api/auth/login
  *
- * @returns {Promise<{ ok: true, message: string, data: { token: string, expiresIn: number } }>}
+ * @returns {Promise<{ ok: true, message: string, data: { token: string, expiresIn: number, user: object } }>}
  */
 export function login({ nickname, password }) {
   return request('/api/auth/login', {
     method: 'POST',
     body: { nickname, password },
   });
+}
+
+/**
+ * Get the account belonging to a login token.
+ * GET /api/auth/me
+ *
+ * @param {string} token
+ * @returns {Promise<{ data: { name: string, nickname: string, github_username: string, email: string, admin: boolean } }>}
+ */
+export function getCurrentUser(token) {
+  return request('/api/auth/me', { token });
 }
 
 /**

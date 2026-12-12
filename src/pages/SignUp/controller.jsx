@@ -91,7 +91,7 @@ export default function UseSignUpController() {
   const [successMessage, setSuccessMessage] = useState(null);
   const [saving, setSaving] = useState(false);
   const [accountCreated, setAccountCreated] = useState(false);
-  const { login: storeToken } = useAuth();
+  const { login: storeSession } = useAuth();
   const navigate = useNavigate();
 
   const submittingRef = useRef(false);
@@ -159,7 +159,7 @@ export default function UseSignUpController() {
         throw new Error("The login response did not include an authentication token.");
       }
 
-      storeToken(token);
+      storeSession(token, response?.data?.user);
       setSuccessMessage("Account created! Taking you to your dashboard.");
       redirectTimer.current = setTimeout(
         () => navigate(success_redirect),

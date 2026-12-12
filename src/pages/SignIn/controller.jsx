@@ -39,7 +39,7 @@ export default function useSignInController() {
   const [form, setForm] = useState({ nickname: "", password: "" });
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
-  const { login: storeToken } = useAuth();
+  const { login: storeSession } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -65,7 +65,7 @@ export default function useSignInController() {
         nickname: form.nickname.trim(),
         password: form.password,
       });
-      storeToken(response.data.token);
+      storeSession(response.data.token, response.data.user);
       navigate(getDestination(location.state?.from), { replace: true });
     } catch (err) {
       if (isAccountUnavailable(err)) {
