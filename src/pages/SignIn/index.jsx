@@ -1,10 +1,7 @@
-import PagePlaceholder from "../../../components/PagePlaceholder";
+import SignInController from "./controller";
+import SignInView from "./view";
 
 export default function SignIn() {
-  return (
-    <PagePlaceholder
-      title="Sign in"
-      description="Welcome back. Pick up where you left off."
-    />
-  );
+  const controller = SignInController();
+  return <SignInView {...controller} />;
 }
