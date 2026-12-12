@@ -20,7 +20,10 @@ export function createProject(token, project) {
  * Get one project and its GitHub details (public).
  * GET /api/projects/:id
  *
- * @returns {Promise<{ data: { id: string, name: string, epitaph: string, description: string, github: object } }>}
+ * @returns {Promise<{ data: { id: string, name: string, epitaph: string, description: string,
+ *   period: string, resurrected: boolean,
+ *   author: { initials: string, handle: string } | undefined,
+ *   flowers: number, github: object } }>}
  */
 export function getProjectById(id) {
   return request(`/api/projects/${id}`);

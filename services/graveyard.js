@@ -1,10 +1,16 @@
 import { request } from './api.js';
 
 /**
- * List every public graveyard (title + description only).
+ * List every public graveyard (title, description, owner, project count).
  * GET /api/graveyards
  *
- * @returns {Promise<{ message: string, data: Array<{ _id: string, title: string, description: string }> }>}
+ * @returns {Promise<{ message: string, data: Array<{
+ *   _id: string,
+ *   title: string,
+ *   description: string,
+ *   owner: { name: string, nickname: string, initials: string, handle: string },
+ *   count: number,
+ * }> }>}
  */
 export function getGraveyards() {
   return request('/api/graveyards');
@@ -14,7 +20,17 @@ export function getGraveyards() {
  * Get one public graveyard with its projects.
  * GET /api/graveyards/:id
  *
- * @returns {Promise<{ message: string, data: { title: string, description: string, projects: Array<{ id: string, name: string, epitaph: string, description: string }> } }>}
+ * @returns {Promise<{ message: string, data: { title: string, description: string, projects: Array<{
+ *   id: string,
+ *   name: string,
+ *   epitaph: string,
+ *   description: string,
+ *   period: string,
+ *   resurrected: boolean,
+ *   author: { initials: string, handle: string } | undefined,
+ *   flowers: number,
+ *   github: object,
+ * }> } }>}
  */
 export function getGraveyardById(id) {
   return request(`/api/graveyards/${id}`);

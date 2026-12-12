@@ -78,7 +78,7 @@ const MOCK_GRAVEYARDS = [
 function ownerFromTitle(title) {
   return {
     initials: title.slice(0, 2).toUpperCase(),
-    handle: `@${title.split(" ")[0].toLowerCase()}`,
+    handle: title.split(" ")[0].toLowerCase(),
   };
 }
 
@@ -123,7 +123,7 @@ export default function Home() {
               id={graveyard._id}
               title={graveyard.title}
               description={graveyard.description}
-              owner={ownerFromTitle(graveyard.title)}
+              owner={graveyard.owner ?? ownerFromTitle(graveyard.title)}
               count={graveyard.count ?? 0}
             />
           ))}

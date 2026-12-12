@@ -249,6 +249,9 @@ function toTombstoneMetadata(project) {
   if (github.stars !== undefined && github.stars !== null) {
     metadata.push({ type: "stars", label: String(github.stars) });
   }
+  if (github.commits !== undefined && github.commits !== null) {
+    metadata.push({ type: "commits", label: String(github.commits) });
+  }
 
   return metadata;
 }
@@ -345,28 +348,30 @@ export default function GraveyardComponent({
   count,
 }) {
   return (
-    <Link to={`/graveyard/${id}`} className="flex flex-col rounded-lg w-100 bg-[#161916] border border-solid border-[#232823] overflow-hidden">
+    <Link to={`/graveyard/${id}`} className="flex flex-col rounded-lg w-100 h-[22rem] bg-[#161916] border border-solid border-[#232823] overflow-hidden">
       <GraveyardImage graveNum={count} />
-      <div className="flex-col p-6">
-        <h1 className="text-3xl font-bold">{title}</h1>
-        <p className="text-sm text-[#A3A89F]">{description}</p>
-        <div className="flex justify-between pt-3">
-          <div className="inline-flex items-center gap-2 relative flex-[0_0_auto]">
+      <div className="flex flex-1 min-h-0 flex-col p-6">
+        <h1 className="line-clamp-2 break-words text-3xl font-bold">{title}</h1>
+        <p className="mt-1 line-clamp-2 text-sm text-[#A3A89F]">{description}</p>
+        <div className="mt-auto flex justify-between gap-3 pt-3">
+          <div className="inline-flex min-w-0 items-center gap-2 relative flex-[0_0_auto]">
             <div
               aria-hidden="true"
-              className="flex w-6 h-6 items-center justify-center relative bg-[#1d211d] rounded-xl border border-solid border-[#363c36]"
+              className="flex w-6 h-6 shrink-0 items-center justify-center relative bg-[#1d211d] rounded-xl border border-solid border-[#363c36]"
             >
               <span className="relative w-fit font-mono font-normal text-[#a5a89f] text-[10px] tracking-normal leading-4 whitespace-nowrap">
                 {owner.initials}
               </span>
             </div>
-            <span className="relative w-fit font-sans text-sm text-[#a5a89f] whitespace-nowrap">
+            <span className="relative max-w-[12rem] truncate font-sans text-sm text-[#a5a89f] whitespace-nowrap">
               @{owner.handle}
             </span>
           </div>{" "}
-          <div className="flex gap-1.5 items-center text-[#6E726A] text-sm">
+          <div className="flex shrink-0 gap-1.5 items-center text-[#6E726A] text-sm">
             <Logo size={16} className="relative" />
-            <p>{count} graves</p>
+            <p>
+              {count} {count === 1 ? "grave" : "graves"}
+            </p>
           </div>
         </div>
       </div>

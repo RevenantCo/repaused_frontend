@@ -248,10 +248,11 @@ function RosePile({ count, resurrected }) {
   const total = Math.max(0, Number.parseInt(count, 10) || 0);
   const [roses] = useState(() => createRosePile(total));
 
-  if (roses.length === 0) return null;
-
   return (
-    <div aria-hidden="true" className="relative h-14 w-full shrink-0 group-hover:block hidden transition-all">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none relative h-14 w-full shrink-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+    >
       {roses.map((rose, index) => (
         <span
           key={index}
@@ -308,8 +309,8 @@ function MetadataItem({ item }) {
  * @param {string} [props.className]
  */
 export function TombstoneComponent({
-  project = DEFAULT_PROJECT,
-  metadata = DEFAULT_METADATA,
+  project,
+  metadata,
   className = "",
   ...props
 }) {
@@ -328,9 +329,9 @@ export function TombstoneComponent({
     <article
       {...props}
       aria-labelledby={titleId}
-      className={`${status.border} group transition-all flex flex-col group w-80 items-center relative rounded-[160px_160px_16px_16px] overflow-hidden border border-solid bg-[linear-gradient(180deg,rgba(32,36,32,1)_0%,rgba(19,22,19,1)_100%)] ${className}`}
+      className={`${status.border} group transition-all flex flex-col w-80 h-[28rem] items-center relative rounded-[160px_160px_16px_16px] overflow-hidden border border-solid bg-[linear-gradient(180deg,rgba(32,36,32,1)_0%,rgba(19,22,19,1)_100%)] ${className}`}
     >
-      <header className="flex flex-col items-center gap-2.5 pt-11 pb-5 px-7 relative self-stretch w-full flex-[0_0_auto]">
+      <header className="flex flex-1 min-h-0 flex-col items-center justify-center gap-2.5 pt-11 pb-5 px-7 relative self-stretch w-full">
         {resurrected ? (
           <HandHeart size={20} className="relative text-[#B3E378]" />
         ) : (
@@ -343,20 +344,20 @@ export function TombstoneComponent({
         </div>
         <h1
           id={titleId}
-          className="relative self-stretch font-serif font-normal text-[34px] text-center tracking-[-1.00px] leading-9.5"
+          className="relative self-stretch line-clamp-2 break-words font-serif font-normal text-[34px] text-center tracking-[-1.00px] leading-9.5"
         >
           {title}
         </h1>
         <div className="relative w-fit font-mono text-xs text-[#6e726a] text-center whitespace-nowrap">
           {period}
         </div>
-        <p className="relative self-stretch font-serif font-normal italic text-[#a5a89f] text-lg text-center tracking-normal leading-6.25">
+        <p className="relative self-stretch line-clamp-2 font-serif font-normal italic text-[#a5a89f] text-lg text-center tracking-normal leading-6.25">
           {epitaph}
         </p>
         {metadata.length > 0 && (
           <div
             aria-label="Project metadata"
-            className="inline-flex items-center gap-1.5 pt-1.5 pb-0 px-0 relative flex-[0_0_auto] ml-[-5.50px] mr-[-5.50px]"
+            className="flex max-w-full flex-wrap items-center justify-center gap-1.5 pt-1.5 relative"
           >
             {metadata.map((item) => (
               <MetadataItem key={`${item.type}-${item.label}`} item={item} />
@@ -366,7 +367,7 @@ export function TombstoneComponent({
       </header>
       <RosePile count={flowers} resurrected={resurrected} />
       <footer className="flex items-center justify-between px-5 py-3.5 relative self-stretch w-full flex-[0_0_auto] border-t [border-top-style:solid] border-[#232823]">
-        <div className="inline-flex items-center gap-2 relative flex-[0_0_auto]">
+        <div className="inline-flex min-w-0 items-center gap-2 relative flex-[0_0_auto]">
           <div
             aria-hidden="true"
             className="flex w-6 h-6 items-center justify-center relative bg-[#1d211d] rounded-xl border border-solid border-[#363c36]"
@@ -375,7 +376,7 @@ export function TombstoneComponent({
               {author.initials}
             </span>
           </div>
-          <span className="relative w-fit font-sans text-sm text-[#a5a89f] whitespace-nowrap">
+          <span className="relative max-w-[9rem] truncate font-sans text-sm text-[#a5a89f] whitespace-nowrap">
             {author.handle}
           </span>
         </div>
