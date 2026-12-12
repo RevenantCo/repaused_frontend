@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 const VARIANTS = {
   green: {
     filled: 'border-transparent bg-[#B3E378] text-[#0A0B0A] hover:opacity-75',
@@ -13,7 +15,7 @@ const VARIANTS = {
 /**
  * Shared action button.
  *
- * Renders an `<a>` when `href` is given (navigation) and a `<button>`
+ * Renders an `<a>` when `href` is given (navigation), an `<Link>` when `to` is given (navigation), and a `<button>`
  * otherwise (actions/forms). Every extra prop (`onClick`, `disabled`,
  * `aria-*`, `target`, ...) is forwarded to the rendered element.
  *
@@ -37,7 +39,7 @@ export default function Button({
   ...props
 }) {
   const styles = VARIANTS[variant] ?? VARIANTS.green;
-  const classes = `inline-flex items-center justify-center gap-2 whitespace-nowrap border py-3 px-4 rounded-xl transition-all disabled:opacity-50 disabled:pointer-events-none ${
+  const classes = `inline-flex items-center justify-center gap-2 whitespace-nowrap border py-3 px-4 rounded-xl transition-all hover:cursor-pointer disabled:opacity-50 disabled:pointer-events-none ${
     filled ? styles.filled : styles.unfilled
   } ${className}`;
 
@@ -51,6 +53,14 @@ export default function Button({
       {children}
     </>
   );
+
+  if (props.to) {
+    return (
+      <Link to={props.to} className={classes} {...props}>
+        {content}
+      </Link>
+    );
+  }
 
   if (href) {
     return (
