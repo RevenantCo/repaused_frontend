@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import GraveyardComponent from "../../../components/Graveyard";
 import { TombstoneComponent } from "../../../components/Tombstone";
+import { getGraveyards } from "../../../services/graveyard";
 
 const TOMBSTONES = [
   {
@@ -44,7 +46,58 @@ const TOMBSTONES = [
   },
 ];
 
+// Mock graveyards, used while the backend is not running (POC).
+const MOCK_GRAVEYARDS = [
+  {
+    _id: "1",
+    title: "Hackathon Hauntings",
+    description: "Everything I built in 48 hours and never opened again. Sleep-deprived, over-scoped, beloved.",
+    count: 6,
+  },
+  {
+    _id: "2",
+    title: "Weekend Experiments",
+    description: "Tiny ideas, questionable APIs, and a weather app that only worked in my neighborhood.",
+    count: 7,
+  },
+  {
+    _id: "3",
+    title: "The Great Refactor",
+    description: "A brave attempt to rewrite the whole stack before the deadline. The old version still runs.",
+    count: 3,
+  },
+  {
+    _id: "4",
+    title: "Pixel Art & Side Quests",
+    description: "Unfinished game worlds, handmade sprites, and one very ambitious inventory system.",
+    count: 18,
+  },
+];
+
+function ownerFromTitle(title) {
+  return {
+    initials: title.slice(0, 2).toUpperCase(),
+    handle: `@${title.split(" ")[0].toLowerCase()}`,
+  };
+}
+
 export default function Home() {
+  const [graveyards, setGraveyards] = useState([]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    getGraveyards()
+      .then((body) => {
+        if (!cancelled && body?.data?.length) setGraveyards(body.data);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
     <div className="flex flex-col gap-12 p-5">
       <section className="flex flex-col items-center gap-5">
@@ -63,30 +116,15 @@ export default function Home() {
           Graveyards
         </h2>
         <div className="flex flex-wrap gap-5 items-center justify-center">
-          <GraveyardComponent
-            title="Hackathon Hauntings"
-            description="Everything I built in 48 hours and never opened again. Sleep-deprived, over-scoped, beloved."
-            owner={{ initials: "JD", handle: "johndoe" }}
-            count={12}
-          />
-          <GraveyardComponent
-            title="Weekend Experiments"
-            description="Tiny ideas, questionable APIs, and a weather app that only worked in my neighborhood."
-            owner={{ initials: "MK", handle: "mika.codes" }}
-            count={7}
-          />
-          <GraveyardComponent
-            title="The Great Refactor"
-            description="A brave attempt to rewrite the whole stack before the deadline. The old version still runs."
-            owner={{ initials: "AR", handle: "alexrivera" }}
-            count={3}
-          />
-          <GraveyardComponent
-            title="Pixel Art & Side Quests"
-            description="Unfinished game worlds, handmade sprites, and one very ambitious inventory system."
-            owner={{ initials: "SL", handle: "samluna" }}
-            count={18}
-          />
+          {graveyards.map((graveyard) => (
+            <GraveyardComponent
+              key={graveyard._id}
+              title={graveyard.title}
+              description={graveyard.description}
+              owner={ownerFromTitle(graveyard.title)}
+              count={graveyard.count ?? 0}
+            />
+          ))}
         </div>
       </section>
     </div>
