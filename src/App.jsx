@@ -36,6 +36,7 @@ function App() {
           <Route path="/bury-project" element={<BuryProject />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/admin" element={<Admin />} />
+          <Route path="/graveyard/:id" element={<Graveyard />} />
           <Route path="/graveyards/:id" element={<Graveyard />} />
           <Route path="/projects/:id" element={<Project />} />
           <Route path="*" element={<NotFound />} />

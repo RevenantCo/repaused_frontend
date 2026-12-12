@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Logo } from "./icons";
+import { Link } from "react-router-dom";
+import { TombstoneComponent } from "./Tombstone";
 
 const GRAVE_COUNT = 6;
 const MIN_WIDTH = 40;
@@ -117,13 +119,13 @@ function createGraves() {
   return assignShapeAndTone(rejectionGraves());
 }
 
-function Grave({ grave }) {
+function Grave({ grave, children, className = "" }) {
   const isCross = grave.shape.name === "cross";
   const { nx, ny, angle } = grave.light;
 
   return (
     <div
-      className={`relative border border-b-transparent ${grave.tone.grave} ${grave.shape.className}`}
+      className={`relative border border-b-transparent ${grave.tone.grave} ${grave.shape.className} ${className}`}
       style={{
         width: `${grave.width}px`,
         height: `${grave.height}px`,
@@ -143,6 +145,7 @@ function Grave({ grave }) {
           background: `linear-gradient(${angle}deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 55%)`,
         }}
       />
+      {children}
       {isCross && (
         <span
           aria-hidden="true"
@@ -205,15 +208,144 @@ function GraveyardImage({graveNum}) {
   );
 }
 
+// Small tilts so the row of tombstones does not look perfectly machine-made.
+// Kept at module scope so the scene does not reshuffle on every render.
+const SCENE_TILTS = [-1.6, 1.2, -0.8, 1.8, -1.1, 0.9];
+
+const NIGHT_STARS = Array.from({ length: 34 }, (_, index) => ({
+  left: `${(index * 37 + 11) % 100}%`,
+  top: `${(index * 53 + 7) % 56}%`,
+  size: index % 7 === 0 ? "3px" : "2px",
+  opacity: 0.18 + ((index * 13) % 5) * 0.12,
+}));
+
+/** Turns an API project into the shape TombstoneComponent expects. */
+function toTombstoneProject(project) {
+  const title = project.name ?? project.title ?? "Untitled";
+
+  return {
+    title,
+    period: project.period ?? "",
+    resurrected: Boolean(project.resurrected),
+    epitaph: project.epitaph ?? "",
+    author: project.author ?? {
+      initials: title.slice(0, 2).toUpperCase(),
+      handle: project.owner ?? "",
+    },
+    flowers: project.flowers ?? "0",
+  };
+}
+
+/** GitHub details become metadata chips when the project has them. */
+function toTombstoneMetadata(project) {
+  const github = project.github;
+  if (!github) return [];
+
+  const metadata = [];
+
+  if (github.main_language) {
+    metadata.push({ type: "language", label: github.main_language });
+  }
+  if (github.stars !== undefined && github.stars !== null) {
+    metadata.push({ type: "stars", label: String(github.stars) });
+  }
+
+  return metadata;
+}
+
+function ProjectGrave({ project, index }) {
+  const tilt = SCENE_TILTS[index % SCENE_TILTS.length];
+
+  return (
+    <Link
+      to={`/projects/${project.id ?? project._id}`}
+      className="group block shrink-0 rounded-[160px_160px_16px_16px] transition-transform duration-300 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B3E378]/60"
+    >
+      <div style={{ transform: `rotate(${tilt}deg)` }}>
+        <TombstoneComponent
+          project={toTombstoneProject(project)}
+          metadata={toTombstoneMetadata(project)}
+          className="transition-[filter,border-color] duration-300 group-hover:border-[#B3E378]/70 group-hover:drop-shadow-[0_0_24px_rgba(179,227,120,0.2)]"
+        />
+      </div>
+    </Link>
+  );
+}
+
+/**
+ * Full graveyard scene for one graveyard, sharing the same night sky as the
+ * card illustration.
+ *
+ * Each project is rendered with TombstoneComponent and links to its page.
+ *
+ * @param {Object} props
+ * @param {Array<{ id?: string, _id?: string, name?: string, title?: string, epitaph?: string, github?: object }>} [props.projects]
+ * @param {string} [props.className]
+ */
+export function GraveyardVisualization({ projects = [], className = "" }) {
+  return (
+    <section
+      className={`relative overflow-hidden rounded-3xl border border-[#232823] bg-[#0D0F0D] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] ${className}`}
+    >
+      <div className="relative flex min-h-[30rem] flex-col overflow-hidden bg-linear-to-b from-[#0F120F] to-[#1C211C]">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          {NIGHT_STARS.map((star, index) => (
+            <span
+              key={index}
+              className="absolute rounded-full bg-[#ece8df]"
+              style={{
+                left: star.left,
+                top: star.top,
+                width: star.size,
+                height: star.size,
+                opacity: star.opacity,
+              }}
+            />
+          ))}
+          <div className="absolute right-8 top-8 size-14 rounded-full bg-[#ece8df] shadow-[0_0_70px_24px_rgba(236,232,223,0.18)]" />
+          <div className="absolute right-6 top-7 size-5 rounded-full bg-[#d8d4ca]/60" />
+          <div className="absolute right-15 top-14 size-3 rounded-full bg-[#d8d4ca]/50" />
+        </div>
+
+        <div className="relative z-10 mt-auto flex flex-wrap items-end justify-center gap-x-5 gap-y-8 px-5 pb-14 pt-24 sm:px-8">
+          {projects.length > 0 ? (
+            projects.map((project, index) => (
+              <ProjectGrave
+                key={project.id ?? project._id ?? project.name ?? index}
+                project={project}
+                index={index}
+              />
+            ))
+          ) : (
+            <p className="mb-16 max-w-sm text-center font-serif text-lg italic text-[#6E726A]">
+              No graves have been dug here yet.
+            </p>
+          )}
+        </div>
+
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-linear-to-t from-[#0A0B0A] via-[#0A0B0A]/65 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-10 bottom-16 h-px bg-[#232823]"
+        />
+      </div>
+    </section>
+  );
+}
+
 // owner has initials and handle
 export default function GraveyardComponent({
+  id,
   title,
   description,
   owner,
   count,
 }) {
   return (
-    <article className="flex flex-col rounded-lg w-100 bg-[#161916] border border-solid border-[#232823] overflow-hidden">
+    <Link to={`/graveyard/${id}`} className="flex flex-col rounded-lg w-100 bg-[#161916] border border-solid border-[#232823] overflow-hidden">
       <GraveyardImage graveNum={count} />
       <div className="flex-col p-6">
         <h1 className="text-3xl font-bold">{title}</h1>
@@ -238,6 +370,6 @@ export default function GraveyardComponent({
           </div>
         </div>
       </div>
-    </article>
+    </Link>
   );
 }

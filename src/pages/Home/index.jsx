@@ -46,7 +46,8 @@ const TOMBSTONES = [
   },
 ];
 
-// Mock graveyards, used while the backend is not running (POC).
+// Kept for local POC; the page starts empty and only renders API data.
+// eslint-disable-next-line no-unused-vars
 const MOCK_GRAVEYARDS = [
   {
     _id: "1",
@@ -119,6 +120,7 @@ export default function Home() {
           {graveyards.map((graveyard) => (
             <GraveyardComponent
               key={graveyard._id}
+              id={graveyard._id}
               title={graveyard.title}
               description={graveyard.description}
               owner={ownerFromTitle(graveyard.title)}

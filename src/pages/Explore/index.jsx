@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import GraveyardComponent from "../../../components/Graveyard";
 import { getGraveyards } from "../../../services/graveyard";
 
-// Mock data, used while the backend is not running (POC).
+// Kept for local POC; the page starts empty and only renders API data.
+// eslint-disable-next-line no-unused-vars
 const MOCK_GRAVEYARDS = [
   {
     _id: "1",
@@ -63,6 +64,7 @@ export default function Explore() {
         {graveyards.map((graveyard) => (
           <GraveyardComponent
             key={graveyard._id}
+            id={graveyard._id}
             title={graveyard.title}
             description={graveyard.description}
             owner={ownerFromTitle(graveyard.title)}
