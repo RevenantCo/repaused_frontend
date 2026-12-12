@@ -41,6 +41,7 @@ export default function useSignInController() {
   const [saving, setSaving] = useState(false);
   const { login: storeToken } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
 
   const submittingRef = useRef(false);
 
