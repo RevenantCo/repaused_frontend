@@ -1,5 +1,11 @@
+import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
+
 /**
  * Labelled form field with an optional leading icon, hint and error.
+ *
+ * Password inputs get an eye button that toggles the text between hidden and
+ * visible.
  *
  * Drop it inside a form and pass the same controlled-input props you would
  * give a native `<input>`: `value`, `onChange`, `autoComplete`, `required`...
@@ -39,9 +45,13 @@ export default function Input({
   inputClassName = "",
   ...props
 }) {
+  const [passwordVisible, setPasswordVisible] = useState(false);
+
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
+  const isPassword = type === "password";
+  const inputType = isPassword && passwordVisible ? "text" : type;
 
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
@@ -64,26 +74,43 @@ export default function Input({
         </p>
       )}
 
-      <input
-        id={id}
-        name={name ?? id}
-        type={type}
-        value={value}
-        onChange={onChange}
-        autoComplete={autoComplete}
-        placeholder={placeholder ?? label}
-        required={required}
-        disabled={disabled}
-        aria-required={required}
-        aria-invalid={Boolean(error)}
-        aria-describedby={describedBy}
-        className={`rounded-xl border bg-[#161916] px-3.5 py-3 text-[#ece8df] transition placeholder:text-[#6E726A] focus:outline-none focus:ring-2 disabled:opacity-50 ${
-          error
-            ? "border-[#B85C55] focus:border-[#B85C55] focus:ring-[#B85C55]/20"
-            : "border-[#363C36] focus:border-[#B3E378] focus:ring-[#B3E378]/20"
-        } ${inputClassName}`}
-        {...props}
-      />
+      <div className="relative">
+        <input
+          id={id}
+          name={name ?? id}
+          type={inputType}
+          value={value}
+          onChange={onChange}
+          autoComplete={autoComplete}
+          placeholder={placeholder ?? label}
+          required={required}
+          disabled={disabled}
+          aria-required={required}
+          aria-invalid={Boolean(error)}
+          aria-describedby={describedBy}
+          className={`w-full rounded-xl border bg-[#161916] px-3.5 py-3 text-[#ece8df] transition placeholder:text-[#6E726A] focus:outline-none focus:ring-2 disabled:opacity-50 ${
+            isPassword ? "pr-11" : ""
+          } ${
+            error
+              ? "border-[#B85C55] focus:border-[#B85C55] focus:ring-[#B85C55]/20"
+              : "border-[#363C36] focus:border-[#B3E378] focus:ring-[#B3E378]/20"
+          } ${inputClassName}`}
+          {...props}
+        />
+
+        {isPassword && (
+          <button
+            type="button"
+            onClick={() => setPasswordVisible((visible) => !visible)}
+            disabled={disabled}
+            aria-label={passwordVisible ? "Hide password" : "Show password"}
+            aria-pressed={passwordVisible}
+            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-[#6E726A] transition-colors hover:text-[#ece8df] focus:outline-none focus-visible:text-[#B3E378] disabled:pointer-events-none disabled:opacity-50"
+          >
+            {passwordVisible ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
+        )}
+      </div>
 
       {error && (
         <p id={errorId} className="ml-1 text-xs text-[#f0c8c3]">
