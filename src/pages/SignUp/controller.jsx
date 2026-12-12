@@ -39,7 +39,7 @@ function validate(form) {
     if (!value) errors[field] = message;
   }
   
-  if (!errors.email && !email_pattern.test(form.emai.trim())) {
+  if (!errors.email && !email_pattern.test(form.email.trim())) {
     errors.email = "Enter a valid email address.";
   }
 
