@@ -251,7 +251,7 @@ function RosePile({ count, resurrected }) {
   if (roses.length === 0) return null;
 
   return (
-    <div aria-hidden="true" className="relative h-14 w-full shrink-0">
+    <div aria-hidden="true" className="relative h-14 w-full shrink-0 group-hover:block hidden transition-all">
       {roses.map((rose, index) => (
         <span
           key={index}
@@ -328,7 +328,7 @@ export function TombstoneComponent({
     <article
       {...props}
       aria-labelledby={titleId}
-      className={`${status.border} group flex flex-col w-80 items-center relative rounded-[160px_160px_16px_16px] overflow-hidden border border-solid bg-[linear-gradient(180deg,rgba(32,36,32,1)_0%,rgba(19,22,19,1)_100%)] ${className}`}
+      className={`${status.border} group transition-all flex flex-col group w-80 items-center relative rounded-[160px_160px_16px_16px] overflow-hidden border border-solid bg-[linear-gradient(180deg,rgba(32,36,32,1)_0%,rgba(19,22,19,1)_100%)] ${className}`}
     >
       <header className="flex flex-col items-center gap-2.5 pt-11 pb-5 px-7 relative self-stretch w-full flex-[0_0_auto]">
         {resurrected ? (
