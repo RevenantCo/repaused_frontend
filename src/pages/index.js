@@ -1,6 +1,7 @@
 // Barrel file: import pages from './pages' instead of individual folders.
 export { default as Admin } from "./Admin";
 export { default as BuryProject } from "./BuryProject";
+export { default as CreateGraveyard } from "./CreateGraveyard";
 export { default as Dashboard } from "./Dashboard";
 export { default as Explore } from "./Explore";
 export { default as Graveyard } from "./Graveyard";

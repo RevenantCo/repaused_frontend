@@ -1,7 +1,7 @@
 import Button from "../../../components/Button";
 import LoadMoreButton from "../../../components/LoadMoreButton";
 import { TombstoneComponent } from "../../../components/Tombstone";
-import { ChevronDown, Search } from "../../../components/icons";
+import { ChevronDown, Plus, Search } from "../../../components/icons";
 import { toTombstone } from "../Home/utils/projectPresentation";
 
 const GRAVEYARD_SORT_OPTIONS = [
@@ -63,7 +63,12 @@ function GraveyardSection({
           <h2 className="font-serif text-3xl text-[#ece8df]">Your graveyards</h2>
           <p className="mt-2 text-sm text-[#A3A89F]">Private and public collections you own.</p>
         </div>
-        <SortSelect value={sort} options={GRAVEYARD_SORT_OPTIONS} onChange={changeSort} />
+        <div className="flex flex-wrap items-center gap-3">
+          <Button to="/create-graveyard" icon={<Plus size={14} />}>
+            New graveyard
+          </Button>
+          <SortSelect value={sort} options={GRAVEYARD_SORT_OPTIONS} onChange={changeSort} />
+        </div>
       </div>
 
       <label className="relative flex w-full max-w-md items-center gap-2 rounded-lg border border-[#232823] bg-[#12140f] px-3 py-2">

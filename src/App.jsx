@@ -5,6 +5,7 @@ import Footer from "../components/Footer";
 import {
   Admin,
   BuryProject,
+  CreateGraveyard,
   Dashboard,
   Explore,
   Graveyard,
@@ -34,6 +35,7 @@ function App() {
           <Route path="/guidelines" element={<Guidelines />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/bury-project" element={<BuryProject />} />
+          <Route path="/create-graveyard" element={<CreateGraveyard />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/graveyard/:id" element={<Graveyard />} />

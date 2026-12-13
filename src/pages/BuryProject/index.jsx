@@ -1,10 +1,7 @@
-import PagePlaceholder from "../../../components/PagePlaceholder";
+import useBuryProjectController from "./controller";
+import BuryProjectView from "./view";
 
 export default function BuryProject() {
-  return (
-    <PagePlaceholder
-      title="Bury a project"
-      description="Write an epitaph, plant a tombstone, and finally move on."
-    />
-  );
+  const controller = useBuryProjectController();
+  return <BuryProjectView {...controller} />;
 }

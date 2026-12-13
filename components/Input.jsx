@@ -68,12 +68,6 @@ export default function Input({
         )}
       </label>
 
-      {hint && (
-        <p id={hintId} className="ml-1 text-xs leading-5 text-[#6E726A]">
-          {hint}
-        </p>
-      )}
-
       <div className="relative">
         <input
           id={id}
@@ -111,6 +105,12 @@ export default function Input({
           </button>
         )}
       </div>
+
+      {hint && (
+        <p id={hintId} className="ml-1 text-xs leading-5 text-[#6E726A]">
+          {hint}
+        </p>
+      )}
 
       {error && (
         <p id={errorId} className="ml-1 text-xs text-[#f0c8c3]">
