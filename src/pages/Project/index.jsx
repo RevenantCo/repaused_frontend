@@ -195,13 +195,13 @@ export default function Project() {
       <header className="relative flex justify-center">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[360px] w-[640px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-90 w-160 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
           style={{
             background:
               "radial-gradient(closest-side, rgba(124,58,237,0.35), transparent)",
           }}
         />
-        <div className="relative w-full max-w-2xl rounded-t-[999px] border border-[#2a2e28] bg-gradient-to-b from-[#191c17] via-[#141713] to-[#0e100c] px-6 pb-8 pt-14 text-center">
+        <div className="relative w-full max-w-2xl rounded-t-[999px] border border-[#2a2e28] bg-linear-to-b from-[#191c17] via-[#141713] to-[#0e100c] px-6 pb-8 pt-14 text-center">
           <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-[#6E726A]">
             Here lies
           </p>
@@ -316,7 +316,7 @@ export default function Project() {
 
             <div
               className={`mt-4 text-sm leading-6 text-[#c8ccc4] [&_h1]:font-serif [&_h1]:text-2xl [&_h1]:tracking-tight [&_h1]:text-[#ece8df] [&_h2]:mt-5 [&_h2]:font-mono [&_h2]:text-[11px] [&_h2]:uppercase [&_h2]:tracking-[0.16em] [&_h2]:text-[#B3E378] [&_p]:mt-3 [&_pre]:mt-3 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:border [&_pre]:border-[#232823] [&_pre]:bg-[#0b0d0a] [&_pre]:p-3 [&_pre]:font-mono [&_pre]:text-[11px] [&_pre]:text-[#c8ccc4] [&_code]:font-mono [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mt-1 ${
-                readmeExpanded ? "" : "max-h-[280px] overflow-hidden"
+                readmeExpanded ? "" : "max-h-70 overflow-hidden"
               }`}
             >
               <ReactMarkdown>

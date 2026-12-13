@@ -5,7 +5,7 @@ import GraveyardComponent from "../../../../components/Graveyard";
 export default function PublicGraveyardsSection({ graveyards, loading, error }) {
   return (
     <section className="w-full border-b border-[#232823]">
-      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-8 px-5 py-16 sm:px-10">
+      <div className="mx-auto flex w-full max-w-350 flex-col gap-8 px-5 py-16 sm:px-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-xl">
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#6E726A]">

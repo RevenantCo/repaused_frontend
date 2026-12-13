@@ -239,7 +239,7 @@ export default function DashboardView({ isAuthenticated, graveyards, projects })
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-[1400px] flex-col gap-14 px-5 py-12 sm:px-10">
+    <main className="mx-auto flex w-full max-w-350 flex-col gap-14 px-5 py-12 sm:px-10">
       <header>
         <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#6E726A]">
           Keeper space

@@ -64,7 +64,7 @@ export default function ExploreView({
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-[1400px] flex-col gap-8 px-5 py-12 sm:px-10">
+    <main className="mx-auto flex w-full max-w-350 flex-col gap-8 px-5 py-12 sm:px-10">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#6E726A]">

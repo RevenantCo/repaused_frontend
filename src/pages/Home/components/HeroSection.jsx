@@ -56,14 +56,14 @@ export default function HeroSection({ featuredProjects, featuredLoading, feature
     <section className="relative w-full overflow-hidden border-b border-[#232823]">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-32 top-0 h-[700px] w-[700px] rounded-full"
+        className="pointer-events-none absolute -right-32 top-0 h-175 w-175 rounded-full"
         style={{
           background:
             "radial-gradient(closest-side, rgba(179,227,120,0.22), transparent 70%)",
         }}
       />
 
-      <div className="relative mx-auto grid w-full max-w-[1400px] grid-cols-1 items-center gap-10 px-5 py-16 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] lg:py-20">
+      <div className="relative mx-auto grid w-full max-w-350 grid-cols-1 items-center gap-10 px-5 py-16 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] lg:py-20">
         <div className="flex max-w-2xl flex-col gap-6">
           <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#232823] bg-[#12140f] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#A3A89F]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#B3E378]" />
@@ -101,7 +101,7 @@ export default function HeroSection({ featuredProjects, featuredLoading, feature
           </div>
         </div>
 
-        <div className="relative mx-auto h-[460px] w-full max-w-[560px]">
+        <div className="relative mx-auto h-115 w-full max-w-140">
           {featuredError ? (
             <p role="alert" className="absolute inset-x-0 top-1/2 text-center font-mono text-xs text-[#e9a55b]">
               Featured projects are unavailable.

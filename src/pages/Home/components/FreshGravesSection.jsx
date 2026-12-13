@@ -92,7 +92,7 @@ export default function FreshGravesSection() {
 
   return (
     <section className="w-full border-b border-[#232823]">
-      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-8 px-5 py-16 sm:px-10">
+      <div className="mx-auto flex w-full max-w-350 flex-col gap-8 px-5 py-16 sm:px-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-xl">
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#6E726A]">
@@ -123,7 +123,7 @@ export default function FreshGravesSection() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <label className="relative flex w-full max-w-[420px] items-center gap-2 rounded-lg border border-[#232823] bg-[#12140f] px-3 py-2 focus-within:border-[#363c36]">
+          <label className="relative flex w-full max-w-105 items-center gap-2 rounded-lg border border-[#232823] bg-[#12140f] px-3 py-2 focus-within:border-[#363c36]">
             <Search size={14} className="text-[#6E726A]" />
             <input
               value={search}

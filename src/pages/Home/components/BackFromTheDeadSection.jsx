@@ -18,7 +18,7 @@ export default function BackFromTheDeadSection({ projects, loading, error }) {
         }}
       />
 
-      <div className="relative mx-auto grid w-full max-w-[1400px] grid-cols-1 items-center gap-10 px-5 py-20 sm:px-10 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
+      <div className="relative mx-auto grid w-full max-w-350 grid-cols-1 items-center gap-10 px-5 py-20 sm:px-10 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
         <div className="flex flex-col gap-5">
           <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#B3E378]/30 bg-[#B3E378]/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#B3E378]">
             <Sparkles size={12} />
