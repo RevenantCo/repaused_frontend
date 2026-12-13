@@ -4,16 +4,24 @@ import { request } from './api.js';
  * List every public graveyard (title, description, owner, project count).
  * GET /api/graveyards
  *
+ * @param {{ filter?: string, page?: number, limit?: number, sort?: 'created_at'|'title'|'count', order?: 'asc'|'desc', signal?: AbortSignal }} options
  * @returns {Promise<{ message: string, data: Array<{
  *   _id: string,
  *   title: string,
  *   description: string,
  *   owner: { name: string, nickname: string, initials: string, handle: string },
  *   count: number,
- * }> }>}
+ * }>, pagination: { page: number, limit: number, total: number, hasMore: boolean } }>}
  */
-export function getGraveyards() {
-  return request('/api/graveyards');
+export function getGraveyards(options = {}) {
+  const queryParams = new URLSearchParams();
+  if (options.filter) queryParams.append('filter', options.filter);
+  if (options.page) queryParams.append('page', options.page);
+  if (options.limit) queryParams.append('limit', options.limit);
+  if (options.sort) queryParams.append('sort', options.sort);
+  if (options.order) queryParams.append('order', options.order);
+
+  return request(`/api/graveyards?${queryParams.toString()}`, { signal: options.signal });
 }
 
 /**
