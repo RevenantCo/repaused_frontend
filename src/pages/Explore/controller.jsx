@@ -2,13 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { getGraveyards } from "../../../services/graveyard";
 
 const PAGE_SIZE = 12;
-const SEARCH_DEBOUNCE_MS = 250;
+const SEARCH_DEBOUNCE_MS = 300;
 const DEFAULT_SORT = "created_at:desc";
 const LOAD_ERROR = "There was an issue loading the graveyards.";
 
 export default function useExploreController() {
   const [graveyards, setGraveyards] = useState([]);
+  // `search` mirrors the input; `query` is the value actually sent to the API
+  // once typing pauses, so the list is not reset on every keystroke.
   const [search, setSearch] = useState("");
+  const [query, setQuery] = useState("");
   const [sortValue, setSortValue] = useState(DEFAULT_SORT);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -17,38 +20,37 @@ export default function useExploreController() {
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const loadMoreController = useRef(null);
+  const searchTimer = useRef(null);
 
   const [sort, order] = sortValue.split(":");
 
+  // Drop a pending keystroke timer if the page unmounts.
+  useEffect(() => () => clearTimeout(searchTimer.current), []);
+
   useEffect(() => {
     const controller = new AbortController();
-    const timeout = setTimeout(() => {
-      getGraveyards({
-        filter: search.trim(),
-        page: 1,
-        limit: PAGE_SIZE,
-        sort,
-        order,
-        signal: controller.signal,
+    getGraveyards({
+      filter: query.trim(),
+      page: 1,
+      limit: PAGE_SIZE,
+      sort,
+      order,
+      signal: controller.signal,
+    })
+      .then((body) => {
+        setGraveyards(Array.isArray(body?.data) ? body.data : []);
+        setHasMore(Boolean(body?.pagination?.hasMore));
+        setPage(1);
       })
-        .then((body) => {
-          setGraveyards(Array.isArray(body?.data) ? body.data : []);
-          setHasMore(Boolean(body?.pagination?.hasMore));
-          setPage(1);
-        })
-        .catch((requestError) => {
-          if (requestError?.name !== "AbortError") setError(LOAD_ERROR);
-        })
-        .finally(() => {
-          if (!controller.signal.aborted) setIsLoading(false);
-        });
-    }, search.trim() ? SEARCH_DEBOUNCE_MS : 0);
+      .catch((requestError) => {
+        if (requestError?.name !== "AbortError") setError(LOAD_ERROR);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setIsLoading(false);
+      });
 
-    return () => {
-      clearTimeout(timeout);
-      controller.abort();
-    };
-  }, [search, sort, order, reloadKey]);
+    return () => controller.abort();
+  }, [query, sort, order, reloadKey]);
 
   function resetQuery(apply) {
     loadMoreController.current?.abort();
@@ -61,6 +63,28 @@ export default function useExploreController() {
     apply();
   }
 
+  function applySearch(value) {
+    if (value === query) return;
+    resetQuery(() => setQuery(value));
+  }
+
+  function changeSearch(value) {
+    setSearch(value);
+    clearTimeout(searchTimer.current);
+
+    // An emptied search box should clear the results right away.
+    if (!value.trim()) {
+      searchTimer.current = null;
+      applySearch(value);
+      return;
+    }
+
+    searchTimer.current = setTimeout(() => {
+      searchTimer.current = null;
+      applySearch(value);
+    }, SEARCH_DEBOUNCE_MS);
+  }
+
   async function loadMore() {
     const nextPage = page + 1;
     const controller = new AbortController();
@@ -69,7 +93,7 @@ export default function useExploreController() {
     setError("");
     try {
       const body = await getGraveyards({
-        filter: search.trim(),
+        filter: query.trim(),
         page: nextPage,
         limit: PAGE_SIZE,
         sort,
@@ -100,7 +124,7 @@ export default function useExploreController() {
     isLoading,
     isLoadingMore,
     error,
-    changeSearch: (value) => resetQuery(() => setSearch(value)),
+    changeSearch,
     changeSort: (value) => resetQuery(() => setSortValue(value)),
     loadMore,
     retry,
