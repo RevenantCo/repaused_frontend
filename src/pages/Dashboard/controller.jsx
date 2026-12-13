@@ -6,7 +6,7 @@ import {
 } from "../../../services/dashboard";
 
 const PAGE_SIZE = 12;
-const SEARCH_DEBOUNCE_MS = 250;
+const SEARCH_DEBOUNCE_MS = 500;
 const DEFAULT_GRAVEYARD_SORT = "created_at:desc";
 const DEFAULT_PROJECT_SORT = "created_at:desc";
 

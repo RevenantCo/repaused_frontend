@@ -40,7 +40,7 @@ export default function Resurrected() {
         .finally(() => {
           if (!controller.signal.aborted) setLoading(false);
         });
-    }, search.trim() ? 250 : 0);
+    }, search.trim() ? 500 : 0);
 
     return () => {
       clearTimeout(timeout);

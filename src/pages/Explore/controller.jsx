@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { getGraveyards } from "../../../services/graveyard";
 
 const PAGE_SIZE = 12;
-const SEARCH_DEBOUNCE_MS = 300;
+const SEARCH_DEBOUNCE_MS = 500;
 const DEFAULT_SORT = "created_at:desc";
 const LOAD_ERROR = "There was an issue loading the graveyards.";
 
