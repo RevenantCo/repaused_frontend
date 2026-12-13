@@ -7,11 +7,11 @@ import {
   Commit,
   Ghost,
   Github,
-  Shovel,
   Star,
 } from "../../../components/icons";
 import Select from "../../../components/Select";
 import TextArea from "../../../components/TextArea";
+import { MoundShovel } from "lucide-react";
 
 export default function BuryProjectView({
   sample,
@@ -148,7 +148,7 @@ export default function BuryProjectView({
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-col gap-1">
-              <Button type="button" icon={<Shovel size={16} />} disabled>
+              <Button type="button" icon={<MoundShovel size={16} />} disabled>
                 Bury this project
               </Button>
               <p className="text-xs text-[#6E726A]">

@@ -1,6 +1,7 @@
+import { MoundShovel } from "lucide-react";
 import Button from "../../../../components/Button";
 import { TombstoneComponent } from "../../../../components/Tombstone";
-import { Search, Shovel } from "../../../../components/icons";
+import { Search } from "../../../../components/icons";
 import { toTombstone } from "../utils/projectPresentation";
 
 const FEATURE_POSITIONS = [
@@ -81,7 +82,7 @@ export default function HeroSection({ featuredProjects, featuredLoading, feature
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Button to="/bury-project" icon={<Shovel />}>
+            <Button to="/bury-project" icon={<MoundShovel />}>
               Bury a project
             </Button>
             <Button

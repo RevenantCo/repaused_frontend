@@ -1,3 +1,4 @@
+import { Shovel } from "lucide-react";
 import AuthScene from "../../../components/AuthScene";
 import Button from "../../../components/Button";
 import Input from "../../../components/Input";
@@ -7,7 +8,6 @@ import {
   Ghost,
   Github,
   Lock,
-  Shovel,
   Sparkles,
   User,
 } from "../../../components/icons";

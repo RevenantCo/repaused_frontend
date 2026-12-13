@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../src/context/authContext";
 import Button from "./Button";
-import { ChevronDown, Grid, Logo, LogOut, Shield, Shovel } from "./icons";
+import { ChevronDown, Grid, Logo, LogOut, Shield } from "./icons";
+import { MoundShovel } from "lucide-react";
 
 function getInitials(user) {
   const source = (user?.name || user?.nickname || "").trim();
@@ -104,7 +105,7 @@ export default function Header() {
       </div>
       {isAuthenticated ? (
         <div className="flex gap-3 items-center">
-          <Button to="/bury-project" icon={<Shovel />}>
+          <Button to="/bury-project" icon={<MoundShovel />}>
             Bury a project
           </Button>
           <div className="relative" ref={menuRef}>
