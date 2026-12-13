@@ -1,10 +1,7 @@
-import PagePlaceholder from "../../../components/PagePlaceholder";
+import useDashboardController from "./controller";
+import DashboardView from "./view";
 
 export default function Dashboard() {
-  return (
-    <PagePlaceholder
-      title="Dashboard"
-      description="Your graveyards, buried projects, and resurrection attempts in one place."
-    />
-  );
+  const controller = useDashboardController();
+  return <DashboardView {...controller} />;
 }
