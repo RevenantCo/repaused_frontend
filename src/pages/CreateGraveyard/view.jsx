@@ -7,11 +7,27 @@ import Select from "../../../components/Select";
 import TextArea from "../../../components/TextArea";
 
 export default function CreateGraveyardView({
-  sample,
+  form,
+  isAuthenticated,
   visibilityOptions,
   previewGraveyard,
+  error,
+  saving,
+  handleChange,
   handleSubmit,
 }) {
+  if (!isAuthenticated) {
+    return (
+      <main className="mx-auto flex w-full max-w-3xl flex-col items-center gap-5 px-5 py-24 text-center">
+        <h1 className="font-serif text-4xl text-[#ece8df]">Create a graveyard</h1>
+        <p className="text-sm text-[#A3A89F]">
+          Sign in to create and manage your graveyards.
+        </p>
+        <Button to="/signin">Sign in</Button>
+      </main>
+    );
+  }
+
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-5 py-10 sm:py-14">
       <header className="flex flex-col gap-5">
@@ -33,14 +49,9 @@ export default function CreateGraveyardView({
             </h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-[#A3A89F]">
               Open a new resting place for the projects you are ready to let go
-              of. This page is filled with sample data only — nothing is sent to
-              the API yet.
+              of.
             </p>
           </div>
-
-          <span className="rounded-full border border-[#B3E378]/30 bg-[#B3E378]/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#B3E378]">
-            Sample data
-          </span>
         </div>
       </header>
 
@@ -58,16 +69,20 @@ export default function CreateGraveyardView({
               id="title"
               label="Graveyard name"
               icon={Ghost}
-              defaultValue={sample.title}
               placeholder="Hackathon Hauntings"
               hint="Up to 150 characters. Make it memorable."
+              value={form.title}
+              onChange={handleChange}
+              maxLength={150}
+              required
             />
             <TextArea
               id="description"
               label="Description"
               rows={5}
-              defaultValue={sample.description}
               hint="A short note about the kind of projects buried here."
+              value={form.description}
+              onChange={handleChange}
             />
           </section>
 
@@ -83,19 +98,31 @@ export default function CreateGraveyardView({
               id="visibility"
               label="Visibility"
               options={visibilityOptions}
-              defaultValue={sample.visibility}
+              value={form.visibility}
+              onChange={handleChange}
               hint="You can change this later. You will be the owner of this graveyard."
             />
           </section>
 
+          {error && (
+            <p
+              role="alert"
+              className="rounded-xl border border-[#B85C55]/40 bg-[#B85C55]/10 px-4 py-3 text-sm text-[#f0c8c3]"
+            >
+              {error}
+            </p>
+          )}
+
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-col gap-1">
-              <Button type="button" icon={<Plus size={16} />} disabled>
-                Create this graveyard
+              <Button
+                type="submit"
+                icon={<Plus size={16} />}
+                disabled={saving}
+                aria-busy={saving}
+              >
+                {saving ? "Creating..." : "Create this graveyard"}
               </Button>
-              <p className="text-xs text-[#6E726A]">
-                Sample only — creating is not wired up yet.
-              </p>
             </div>
             <Button filled={false} to="/dashboard">
               Cancel
@@ -107,7 +134,7 @@ export default function CreateGraveyardView({
           <div className="flex items-end justify-between">
             <h2 className="font-serif text-2xl text-[#ece8df]">Card preview</h2>
             <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E726A]">
-              Sample
+              Live preview
             </span>
           </div>
 
