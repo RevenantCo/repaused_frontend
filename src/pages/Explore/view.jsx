@@ -2,6 +2,7 @@ import Button from "../../../components/Button";
 import GraveyardComponent from "../../../components/Graveyard";
 import LoadMoreButton from "../../../components/LoadMoreButton";
 import { ChevronDown, Search } from "../../../components/icons";
+import { GraveyardGridSkeleton } from "../../../components/Skeleton";
 
 const SORT_OPTIONS = [
   { value: "created_at:desc", label: "Newest" },
@@ -26,11 +27,7 @@ export default function ExploreView({
   let content;
 
   if (isLoading) {
-    content = (
-      <p role="status" className="py-16 text-center font-serif italic text-[#6E726A]">
-        Loading public graveyards...
-      </p>
-    );
+    content = <GraveyardGridSkeleton />;
   } else if (error && graveyards.length === 0) {
     content = (
       <div role="alert" className="flex flex-col items-center gap-3 py-16 text-center">
@@ -108,7 +105,11 @@ export default function ExploreView({
           <LoadMoreButton loading={isLoadingMore} onClick={loadMore} />
         </div>
       )}
-      {isLoadingMore && <p className="text-center text-xs text-[#6E726A]">Loading more graveyards...</p>}
+      {isLoadingMore && (
+        <div className="mt-2">
+          <GraveyardGridSkeleton count={3} />
+        </div>
+      )}
       {error && graveyards.length > 0 && (
         <div className="flex flex-col items-center gap-2">
           <p role="alert" className="text-center text-xs text-[#e9a55b]">

@@ -8,6 +8,7 @@ import {
   updateNotification,
 } from "../services";
 import { Bell, Check, ChevronDown, Sparkles, X } from "./icons";
+import { NotificationListSkeleton } from "./Skeleton";
 
 const POLL_INTERVAL_MS = 30000;
 
@@ -258,9 +259,7 @@ export default function NotificationBell() {
 
           <div className="max-h-96 overflow-y-auto">
             {isLoading && items.length === 0 ? (
-              <p className="px-4 py-8 text-center text-xs text-[#6E726A]">
-                Loading notifications...
-              </p>
+              <NotificationListSkeleton />
             ) : error && items.length === 0 ? (
               <div className="flex flex-col items-center gap-3 px-4 py-8 text-center">
                 <p role="alert" className="text-xs text-[#e9a55b]">

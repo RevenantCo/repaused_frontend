@@ -10,6 +10,7 @@ import {
   Refresh,
   Sparkles,
 } from "../../../components/icons";
+import { SkeletonBlock } from "../../../components/Skeleton";
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B3E378]/60";
@@ -34,10 +35,14 @@ function formatDate(value) {
 
 function LoadingSkeleton() {
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-7 px-5 py-8 sm:px-8 sm:py-12">
-      <div className="h-4 w-40 animate-pulse rounded-full bg-[#171a17]" />
-      <div className="h-60 animate-pulse rounded-3xl border border-[#1c201c] bg-[#10130f]" />
-      <div className="h-[34rem] animate-pulse rounded-3xl border border-[#1c201c] bg-linear-to-b from-[#0f1411] to-[#0a0d0a]" />
+    <main
+      role="status"
+      aria-label="Loading graveyard"
+      className="mx-auto flex w-full max-w-7xl flex-col gap-7 px-5 py-8 sm:px-8 sm:py-12"
+    >
+      <SkeletonBlock className="h-4 w-40" />
+      <SkeletonBlock className="h-60 rounded-3xl" />
+      <SkeletonBlock className="h-[34rem] rounded-3xl bg-linear-to-b from-[#0f1411] to-[#0a0d0a]" />
     </main>
   );
 }
