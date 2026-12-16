@@ -84,3 +84,35 @@ export function giveProjectFlower(token, id) {
     token,
   });
 }
+
+/**
+ * Delete a project you own (exhume its grave).
+ * DELETE /api/projects/:id
+ *
+ * @param {string} token
+ * @param {string} id
+ * @returns {Promise<{ message: string }>}
+ */
+export function deleteProject(token, id) {
+  return request(`/api/projects/${id}`, {
+    method: 'DELETE',
+    token,
+  });
+}
+
+/**
+ * List resurrection prayers for a project you own.
+ * GET /api/projects/:id/prayers
+ *
+ * @param {string} token
+ * @param {string} id
+ * @returns {Promise<{ data: Array<{ id: string, requester: { nickname: string|null },
+ *   message: string, status: 'pending'|'accepted'|'rejected',
+ *   created_at: string, decided_at: string|null }> }>}
+ */
+export function getProjectPrayers(token, id) {
+  return request(`/api/projects/${id}/prayers`, {
+    method: 'GET',
+    token,
+  });
+}
