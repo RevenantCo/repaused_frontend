@@ -5,6 +5,7 @@ import { TombstoneComponent } from "../../../../components/Tombstone";
 import { ChevronDown, Ghost, Search } from "../../../../components/icons";
 import { getProjects } from "../../../../services/project";
 import { toTombstone } from "../utils/projectPresentation";
+import { TombstoneGridSkeleton } from "../../../../components/Skeleton";
 
 const PROJECTS_PAGE = 1;
 const PROJECTS_PAGE_SIZE = 6;
@@ -147,9 +148,7 @@ export default function FreshGravesSection() {
 
         <div className="grid grid-cols-1 justify-items-center gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {loading ? (
-            <p className="col-span-full py-16 text-center font-serif text-lg italic text-[#6E726A]">
-              Bringing the project records to the surface...
-            </p>
+            <TombstoneGridSkeleton count={8} />
           ) : error ? (
             <p role="alert" className="col-span-full py-16 text-center text-sm text-[#e9a55b]">
               Projects could not be loaded. Please try again later.

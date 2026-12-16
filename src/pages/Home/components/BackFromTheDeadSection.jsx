@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import Button from "../../../../components/Button";
 import { TombstoneComponent } from "../../../../components/Tombstone";
 import { Sparkles } from "../../../../components/icons";
+import { TombstoneGridSkeleton } from "../../../../components/Skeleton";
 import { toTombstone } from "../utils/projectPresentation";
 
 export default function BackFromTheDeadSection({ projects, loading, error }) {
@@ -48,9 +49,7 @@ export default function BackFromTheDeadSection({ projects, loading, error }) {
 
         <div className="grid grid-cols-1 justify-items-center gap-x-5 gap-y-8 sm:grid-cols-3">
           {loading ? (
-            <p className="col-span-full py-10 text-center font-serif text-lg italic text-[#6E726A]">
-              Finding projects that came back...
-            </p>
+            <TombstoneGridSkeleton count={3} />
           ) : error ? (
             <p role="alert" className="col-span-full py-10 text-center text-sm text-[#e9a55b]">
               Resurrected projects could not be loaded.

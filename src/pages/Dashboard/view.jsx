@@ -15,6 +15,12 @@ import {
   X,
 } from "../../../components/icons";
 import { toTombstone } from "../Home/utils/projectPresentation";
+import {
+  GraveyardGridSkeleton,
+  TombstoneGridSkeleton,
+  RowListSkeleton,
+  SkeletonBlock,
+} from "../../../components/Skeleton";
 
 const GRAVEYARD_SORT_OPTIONS = [
   { value: "created_at:desc", label: "Newest" },
@@ -144,7 +150,7 @@ function OverviewStrip({ overview }) {
                 tile.accent ? "text-[#E9A55B]" : "text-[#ece8df]"
               }`}
             >
-              {loading ? "—" : tile.value}
+              {loading ? <SkeletonBlock className="h-9 w-16 rounded-xl" /> : tile.value}
             </span>
             <span className="text-xs text-[#A3A89F]">{tile.hint}</span>
           </a>
@@ -223,9 +229,7 @@ function GraveyardSection({
       </label>
 
       {isLoading ? (
-        <p role="status" className="py-8 text-center text-sm text-[#6E726A]">
-          Loading your graveyards...
-        </p>
+        <GraveyardGridSkeleton count={6} />
       ) : error && items.length === 0 ? (
         <div
           role="alert"
@@ -388,9 +392,7 @@ function ProjectSection({
       </div>
 
       {isLoading ? (
-        <p role="status" className="py-8 text-center text-sm text-[#6E726A]">
-          Loading your projects...
-        </p>
+        <TombstoneGridSkeleton count={8} />
       ) : error && items.length === 0 ? (
         <div
           role="alert"
@@ -510,9 +512,7 @@ function PrayersPanel({ overview }) {
       )}
 
       {loading ? (
-        <p role="status" className="py-6 text-center text-sm text-[#6E726A]">
-          Loading prayers...
-        </p>
+        <RowListSkeleton count={3} />
       ) : error && !hasData ? (
         <div
           role="alert"
@@ -623,15 +623,13 @@ function FloweredSection({ overview }) {
       </div>
 
       {loading ? (
-        <p role="status" className="py-6 text-center text-sm text-[#6E726A]">
-          Loading projects...
-        </p>
+        <RowListSkeleton count={4} />
       ) : error && !hasData ? (
         <div
           role="alert"
           className="flex flex-col items-center gap-3 py-6 text-center"
         >
-          <p className="text-sm text-[#e9a55b]">
+          <p className="text-sm text-[#e9a55b">
             Your flowered projects could not be loaded.
           </p>
           <RetryButton onClick={retry} />

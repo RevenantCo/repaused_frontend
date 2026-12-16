@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ChevronDown, Search } from "../../../components/icons";
 import LoadMoreButton from "../../../components/LoadMoreButton";
 import { TombstoneComponent } from "../../../components/Tombstone";
+import { TombstoneGridSkeleton } from "../../../components/Skeleton";
 import { getProjects } from "../../../services/project";
 import { toTombstone } from "../Home/utils/projectPresentation";
 
@@ -123,7 +124,7 @@ export default function Resurrected() {
       </label>
 
       {loading ? (
-        <p className="py-16 text-center font-serif italic text-[#6E726A]">Loading resurrected projects...</p>
+        <TombstoneGridSkeleton count={8} />
       ) : error && projects.length === 0 ? (
         <p role="alert" className="py-16 text-center text-sm text-[#e9a55b]">Resurrected projects could not be loaded.</p>
       ) : projects.length ? (
@@ -146,7 +147,9 @@ export default function Resurrected() {
       )}
 
       {hasMore && !loading && <div className="flex justify-center"><LoadMoreButton loading={loadingMore} onClick={loadMore} /></div>}
-      {loadingMore && <p className="text-center text-xs text-[#6E726A]">Loading more projects...</p>}
+      {loadingMore && (
+        <TombstoneGridSkeleton count={4} />
+      )}
       {error && projects.length > 0 && <p role="alert" className="text-center text-xs text-[#e9a55b]">Could not load more projects.</p>}
     </main>
   );

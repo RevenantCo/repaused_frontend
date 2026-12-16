@@ -10,6 +10,7 @@ import {
   Sparkles,
   Users as UsersIcon,
 } from "../../../components/icons";
+import { SkeletonBlock, RowListSkeleton } from "../../../components/Skeleton";
 
 const STATUS_OPTIONS = [
   { value: "all", label: "All statuses" },
@@ -195,14 +196,7 @@ function ModerationActions({
 }
 
 function LoadingState({ label }) {
-  return (
-    <p
-      role="status"
-      className="rounded-2xl border border-dashed border-[#232823] py-10 text-center text-sm text-[#6E726A]"
-    >
-      {label}
-    </p>
-  );
+  return <div aria-label={label}><RowListSkeleton count={5} /></div>;
 }
 
 function ErrorState({ message, onRetry }) {
@@ -293,7 +287,7 @@ function OverviewStrip({ overview, activeTab, onSelectTab }) {
               </span>
             </span>
             <span className="font-serif text-3xl text-[#ece8df]">
-              {loading ? "—" : (tile.value ?? 0)}
+              {loading ? <SkeletonBlock className="h-9 w-16 rounded-xl" /> : (tile.value ?? 0)}
             </span>
             <span className="text-xs text-[#A3A89F]">{tile.hint}</span>
           </button>

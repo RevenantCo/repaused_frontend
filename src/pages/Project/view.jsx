@@ -26,6 +26,7 @@ import {
   User,
   X,
 } from "../../../components/icons";
+import { SkeletonBlock } from "../../../components/Skeleton";
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B3E378]/60";
@@ -84,24 +85,28 @@ function SectionHeading({ icon, title, aside, tone = "green" }) {
 
 function LoadingSkeleton() {
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 py-10 sm:px-8 sm:py-12">
-      <div className="h-4 w-52 animate-pulse rounded-full bg-[#171a17]" />
+    <main
+      role="status"
+      aria-label="Loading project"
+      className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 py-10 sm:px-8 sm:py-12"
+    >
+      <SkeletonBlock className="h-4 w-52" />
       <div className="mx-auto w-full max-w-3xl">
-        <div className="h-80 w-full animate-pulse rounded-t-[999px] rounded-b-[2rem] border border-[#1c201c] bg-linear-to-b from-[#151814] to-[#0d0f0d]" />
+        <SkeletonBlock className="h-80 w-full rounded-t-[999px] rounded-b-4xl bg-linear-to-b from-[#151814] to-[#0d0f0d]" />
       </div>
       <div className="mx-auto flex flex-wrap justify-center gap-2">
-        <div className="h-10 w-36 animate-pulse rounded-xl bg-[#12140f]" />
-        <div className="h-10 w-32 animate-pulse rounded-xl bg-[#12140f]" />
-        <div className="h-10 w-28 animate-pulse rounded-xl bg-[#12140f]" />
+        <SkeletonBlock className="h-10 w-36 rounded-xl" />
+        <SkeletonBlock className="h-10 w-32 rounded-xl" />
+        <SkeletonBlock className="h-10 w-28 rounded-xl" />
       </div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <div className="flex flex-col gap-6">
-          <div className="h-44 animate-pulse rounded-2xl border border-[#1c201c] bg-[#10130f]" />
-          <div className="h-72 animate-pulse rounded-2xl border border-[#1c201c] bg-[#10130f]" />
+          <SkeletonBlock className="h-44 rounded-2xl" />
+          <SkeletonBlock className="h-72 rounded-2xl" />
         </div>
         <div className="flex flex-col gap-6">
-          <div className="h-56 animate-pulse rounded-2xl border border-[#1c201c] bg-[#10130f]" />
-          <div className="h-72 animate-pulse rounded-2xl border border-[#1c201c] bg-[#10130f]" />
+          <SkeletonBlock className="h-56 rounded-2xl" />
+          <SkeletonBlock className="h-72 rounded-2xl" />
         </div>
       </div>
     </main>
@@ -489,7 +494,7 @@ export default function ProjectView({
               <>
                 <div className="relative">
                   <div
-                    className={`px-5 py-5 text-sm leading-6 text-[#C8CCC4] [&_a]:text-[#B3E378] [&_a]:underline-offset-2 hover:[&_a]:underline [&_blockquote]:my-3 [&_blockquote]:border-l-2 [&_blockquote]:border-[#2a2e28] [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-[#A3A89F] [&_code]:rounded [&_code]:bg-[#0b0d0a] [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[11px] [&_h1]:font-serif [&_h1]:text-3xl [&_h1]:tracking-tight [&_h1]:text-[#ece8df] [&_h2]:mt-6 [&_h2]:border-b [&_h2]:border-[#1c201c] [&_h2]:pb-2 [&_h2]:font-mono [&_h2]:text-[11px] [&_h2]:uppercase [&_h2]:tracking-[0.16em] [&_h2]:text-[#B3E378] [&_h3]:mt-4 [&_h3]:text-[#ece8df] [&_hr]:my-5 [&_hr]:border-[#1c201c] [&_img]:my-3 [&_img]:max-w-full [&_img]:rounded-xl [&_li]:mt-1 [&_ol]:mt-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mt-3 [&_pre]:mt-3 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:border [&_pre]:border-[#1c201c] [&_pre]:bg-[#0b0d0a] [&_pre]:p-3.5 [&_pre]:font-mono [&_pre]:text-[11px] [&_pre]:text-[#C8CCC4] [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_strong]:text-[#ece8df] [&_table]:my-3 [&_table]:w-full [&_table]:text-left [&_td]:border-t [&_td]:border-[#1c201c] [&_td]:px-2 [&_td]:py-2 [&_th]:px-2 [&_th]:py-2 [&_th]:font-mono [&_th]:text-[10px] [&_th]:uppercase [&_th]:tracking-[0.08em] [&_th]:text-[#6E726A] [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5 sm:px-6 ${
+                    className={`px-5 py-5 text-sm leading-6 text-[#C8CCC4] [&_a]:text-[#B3E378] [&_a]:underline-offset-2 hover:[&_a]:underline [&_blockquote]:my-3 [&_blockquote]:border-l-2 [&_blockquote]:border-[#2a2e28] [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-[#A3A89F] [&_code]:rounded [&_code]:bg-[#0b0d0a] [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[11px] [&_h1]:font-serif [&_h1]:text-3xl [&_h1]:tracking-tight [&_h1]:text-[#ece8df] [&_h2]:mt-6 [&_h2]:border-b [&_h2]:border-[#1c201c] [&_h2]:pb-2 [&_h2]:font-mono [&_h2]:text-[11px] [&_h2]:uppercase [&_h2]:tracking-[0.16em] [&_h2]:text-[#B3E378] [&_h3]:mt-4 [&_h3]:text-[#ece8df] [&_hr]:my-5 [&_hr]:border-[#1c201c] [&_img]:my-3 [&_img]:max-w-full [&_img]:rounded-xl [&_li]:mt-1 [&_ol]:mt-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mt-3 [&_pre]:mt-3 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:border [&_pre]:border-[#1c201c] [&_pre]:bg-[#0b0d0a] [&_pre]:p-3.5 [&_pre]:font-mono [&_pre]:text-[11px] [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_strong]:text-[#ece8df] [&_table]:my-3 [&_table]:w-full [&_table]:text-left [&_td]:border-t [&_td]:border-[#1c201c] [&_td]:px-2 [&_td]:py-2 [&_th]:px-2 [&_th]:py-2 [&_th]:font-mono [&_th]:text-[10px] [&_th]:uppercase [&_th]:tracking-[0.08em] [&_th]:text-[#6E726A] [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5 sm:px-6 ${
                       readmeExpanded ? "" : "max-h-96 overflow-hidden"
                     }`}
                   >

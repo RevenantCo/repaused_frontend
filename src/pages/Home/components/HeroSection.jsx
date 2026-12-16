@@ -3,6 +3,7 @@ import Button from "../../../../components/Button";
 import { TombstoneComponent } from "../../../../components/Tombstone";
 import { Search } from "../../../../components/icons";
 import { toTombstone } from "../utils/projectPresentation";
+import { SkeletonBlock } from "../../../../components/Skeleton";
 
 const FEATURE_POSITIONS = [
   "absolute left-0 top-[18%] opacity-90",
@@ -25,12 +26,16 @@ function formatStat(value, loading, error) {
   }).format(value);
 }
 
-function HeroStat({ value, label }) {
+function HeroStat({ value, label, loading }) {
   return (
     <div className="flex flex-col">
-      <span className="font-serif text-3xl text-[#ece8df] sm:text-4xl">
-        {value}
-      </span>
+      {loading ? (
+        <SkeletonBlock className="h-8 w-24" />
+      ) : (
+        <span className="font-serif text-3xl text-[#ece8df] sm:text-4xl">
+          {value}
+        </span>
+      )}
       <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E726A]">
         {label}
       </span>
@@ -50,7 +55,6 @@ function HeroTombstone({ data, scale = 1, rotate = 0 }) {
 }
 
 export default function HeroSection({ featuredProjects, featuredLoading, featuredError, stats, statsLoading, statsError }) {
-  const projectTotal = formatStat(stats?.projects, statsLoading, statsError);
   const resurrectedTotal = formatStat(stats?.resurrected, statsLoading, statsError);
 
   return (
@@ -91,9 +95,9 @@ export default function HeroSection({ featuredProjects, featuredLoading, feature
           </div>
 
           <div className="mt-4 flex flex-wrap gap-12">
-            <HeroStat value={formatStat(stats?.buried, statsLoading, statsError)} label="Buried" />
-            <HeroStat value={formatStat(stats?.flowers, statsLoading, statsError)} label="Flowers left" />
-            <HeroStat value={resurrectedTotal} label="Resurrections" />
+            <HeroStat value={formatStat(stats?.buried, statsLoading, statsError)} label="Buried" loading={statsLoading} error={statsError} />
+            <HeroStat value={formatStat(stats?.flowers, statsLoading, statsError)} label="Flowers left" loading={statsLoading} error={statsError} />
+            <HeroStat value={resurrectedTotal} label="Resurrections" loading={statsLoading} error={statsError} />
           </div>
         </div>
 
@@ -103,9 +107,11 @@ export default function HeroSection({ featuredProjects, featuredLoading, feature
               Featured projects are unavailable.
             </p>
           ) : featuredLoading ? (
-            <p className="absolute inset-x-0 top-1/2 text-center font-mono text-xs text-[#6E726A]">
-              Uncovering featured projects...
-            </p>
+            <div role="status" aria-label="Loading featured projects" className="relative h-115 w-full">
+              <SkeletonBlock className="absolute left-1/2 top-[6%] h-72 w-52 -translate-x-1/2 rounded-t-[999px] rounded-b-2xl" />
+              <SkeletonBlock className="absolute left-0 top-[18%] h-56 w-40 rounded-t-[999px] rounded-b-2xl opacity-70" />
+              <SkeletonBlock className="absolute right-0 top-[14%] h-56 w-40 rounded-t-[999px] rounded-b-2xl opacity-70" />
+            </div>
           ) : featuredProjects.length > 0 ? (
             featuredProjects.slice(0, 3).map((project, index) => {
               const tombstone = toTombstone(project);

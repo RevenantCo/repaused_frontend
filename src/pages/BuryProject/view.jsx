@@ -15,6 +15,7 @@ import {
   Shovel,
   Star,
 } from "../../../components/icons";
+import { SkeletonBlock, SkeletonText } from "../../../components/Skeleton";
 
 export default function BuryProjectView({
   isAuthenticated,
@@ -100,9 +101,14 @@ export default function BuryProjectView({
             </div>
 
             {graveyardsLoading ? (
-              <p role="status" className="text-sm text-[#6E726A]">
-                Loading your graveyards...
-              </p>
+              <div
+                role="status"
+                aria-label="Loading your graveyards"
+                className="flex flex-col gap-3 rounded-xl border border-[#232823] bg-[#12140f] px-3.5 py-3"
+              >
+                <SkeletonText className="w-32" />
+                <SkeletonBlock className="h-10 w-full" />
+              </div>
             ) : graveyardsError ? (
               <div
                 role="alert"

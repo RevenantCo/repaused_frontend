@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import GraveyardComponent from "../../../../components/Graveyard";
+import { GraveyardGridSkeleton } from "../../../../components/Skeleton";
 
 export default function PublicGraveyardsSection({ graveyards, loading, error }) {
   return (
@@ -30,9 +31,7 @@ export default function PublicGraveyardsSection({ graveyards, loading, error }) 
 
         <div className="flex flex-wrap items-stretch justify-center gap-5">
           {loading ? (
-            <p className="py-10 text-center font-serif text-lg italic text-[#6E726A]">
-              Gathering public graveyards...
-            </p>
+            <GraveyardGridSkeleton count={3} />
           ) : error ? (
             <p role="alert" className="py-10 text-center text-sm text-[#e9a55b]">
               Public graveyards could not be loaded.
