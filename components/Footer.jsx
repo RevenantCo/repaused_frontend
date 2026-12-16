@@ -2,7 +2,7 @@ import { Logo } from "./icons";
 
 export default function Footer() {
   return (
-    <footer className="p-12 flex justify-between border-t border-t-[#232823]">
+    <footer className="p-12 flex sm:flex-row flex-col gap-2 justify-between border-t border-t-[#232823]">
       <div className="flex flex-col gap-2">
         <a
           href="/"
@@ -16,7 +16,7 @@ export default function Footer() {
         </p>
       </div>
       <div className="flex gap-2 items-center">
-        <a href='/how' className="text-sm text-[#6E726A] hover:text-white">How it works</a>
+        <a href='/how' className="text-sm text-[#6E726A] hover:text-white sm:block hidden">How it works</a>
         <a href='/guidelines' className="text-sm text-[#6E726A] hover:text-white">Guidelines</a>
         <a href='https://github.com/RevenantCo' className="text-sm text-[#6E726A] hover:text-white">Github</a>
         <a href='/privacy' className="text-sm text-[#6E726A] hover:text-white">Privacy</a>
