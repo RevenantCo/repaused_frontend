@@ -177,7 +177,10 @@ export default function BuryProjectView({
                 >
                   {importing ? "Importing..." : "Import / re-import"}
                 </Button>
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E726A]">
+                <span
+                  role="status"
+                  className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6E726A]"
+                >
                   {importing ? "Talking to GitHub" : "README + metadata"}
                 </span>
               </div>
@@ -261,24 +264,6 @@ export default function BuryProjectView({
                 error={errors.stars}
                 disabled={saving}
               />
-            </div>
-
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Input
-                id="commits"
-                name="commits"
-                label="Commits"
-                type="number"
-                icon={Commit}
-                min="0"
-                step="1"
-                value={form.commits}
-                onChange={handleChange}
-                hint="Optional, typed in by hand."
-                error={errors.commits}
-                disabled={saving}
-              />
-              <div className="hidden sm:block" aria-hidden="true" />
               <Input
                 id="creation-date"
                 name="creationDate"
@@ -299,6 +284,20 @@ export default function BuryProjectView({
                 value={form.lastCommitDate}
                 onChange={handleChange}
                 error={errors.lastCommitDate}
+                disabled={saving}
+              />
+              <Input
+                id="commits"
+                name="commits"
+                label="Commits"
+                type="number"
+                icon={Commit}
+                min="0"
+                step="1"
+                value={form.commits}
+                onChange={handleChange}
+                hint="Optional, typed in by hand."
+                error={errors.commits}
                 disabled={saving}
               />
             </div>
@@ -338,36 +337,42 @@ export default function BuryProjectView({
             />
           </section>
 
-          <label className="flex cursor-pointer items-start gap-3 rounded-3xl border border-[#232823] bg-[#0D0F0D] p-6 sm:p-8">
-            <input
-              type="checkbox"
-              name="resurrection_enabled"
-              checked={form.resurrection_enabled}
-              onChange={handleChange}
-              disabled={saving}
-              className="mt-1 size-4 shrink-0 accent-[#B3E378]"
-            />
-            <span>
-              <span className="block text-sm text-[#ece8df]">
-                Enable resurrection
+          <div className="flex flex-col gap-2">
+            <label className="flex cursor-pointer items-start gap-3 rounded-3xl border border-[#232823] bg-[#0D0F0D] p-6 sm:p-8">
+              <input
+                type="checkbox"
+                name="resurrection_enabled"
+                checked={form.resurrection_enabled}
+                onChange={handleChange}
+                disabled={saving}
+                aria-invalid={Boolean(errors.resurrection_enabled)}
+                className="mt-1 size-4 shrink-0 accent-[#B3E378]"
+              />
+              <span>
+                <span className="block text-sm text-[#ece8df]">
+                  Enable resurrection
+                </span>
+                <span className="mt-1 block text-xs leading-5 text-[#6E726A]">
+                  Off by default. When enabled, logged-in visitors can send
+                  prayers to continue this project.
+                </span>
               </span>
-              <span className="mt-1 block text-xs leading-5 text-[#6E726A]">
-                Off by default. When enabled, logged-in visitors can send prayers
-                to continue this project.
-              </span>
-            </span>
-          </label>
+            </label>
+            {errors.resurrection_enabled && (
+              <p role="alert" className="px-2 text-xs text-[#f0c8c3]">
+                {errors.resurrection_enabled}
+              </p>
+            )}
+          </div>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            {/* Not disabled while importing: a blur-triggered import would
+                disable the button mid-click and swallow the submit. The
+                controller blocks submission until the import finishes. */}
             <Button
               type="submit"
               icon={<Shovel size={16} />}
-              disabled={
-                saving ||
-                importing ||
-                graveyardsLoading ||
-                graveyards.length === 0
-              }
+              disabled={saving || graveyardsLoading || graveyards.length === 0}
             >
               {saving ? "Burying project..." : "Bury this project"}
             </Button>
@@ -393,7 +398,7 @@ export default function BuryProjectView({
           </div>
 
           <p className="text-center font-mono text-[10px] uppercase tracking-[0.16em] text-[#6E726A]">
-            Hover the grave to see its flowers
+            Flowers left by visitors rest at its base
           </p>
         </aside>
       </div>

@@ -6,6 +6,7 @@ import { importGithubRepository } from "../../../services/github";
 import { createProject } from "../../../services/project";
 
 const GRAVEYARD_LIMIT = 100;
+const EMPTY_LIST = [];
 
 const EMPTY_FORM = {
   graveyard: "",
@@ -55,7 +56,8 @@ function mapServerErrors(fields) {
     const message = messageFor(value);
     const field = SERVER_FIELD_MAP[key] ?? key;
 
-    if (field in EMPTY_FORM) mapped[field] = message;
+    // hasOwn so inherited keys such as "constructor" never count as fields.
+    if (Object.hasOwn(EMPTY_FORM, field)) mapped[field] = message;
     else unmatched.push(message);
   }
 
@@ -138,10 +140,16 @@ export default function useBuryProjectController() {
   const { token, user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
-  const [graveyards, setGraveyards] = useState([]);
-  const [graveyardsLoading, setGraveyardsLoading] = useState(Boolean(token));
-  const [graveyardsError, setGraveyardsError] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
+  // Results are tagged with the request they belong to. Anything tagged with
+  // an older token or reload key is ignored, so logging out or switching
+  // accounts never shows (or keeps) another session's graveyards, and
+  // "loading" is derived instead of guessed from the token on first render.
+  const [graveyardsState, setGraveyardsState] = useState({
+    key: null,
+    items: EMPTY_LIST,
+    error: null,
+  });
 
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
@@ -151,13 +159,28 @@ export default function useBuryProjectController() {
   const [saving, setSaving] = useState(false);
 
   const savingRef = useRef(false);
-  const importingRef = useRef(false);
+  const importIdRef = useRef(0);
   const lastImportedRef = useRef("");
+  const importedValuesRef = useRef({});
+  const formRef = useRef(form);
+  const formElRef = useRef(null);
+  const pendingFocusRef = useRef(false);
+
+  const requestKey = token ? `${token}:${reloadKey}` : null;
+  const graveyardsCurrent = graveyardsState.key === requestKey;
+  const graveyards = graveyardsCurrent ? graveyardsState.items : EMPTY_LIST;
+  const graveyardsError = graveyardsCurrent ? graveyardsState.error : null;
+  const graveyardsLoading = Boolean(requestKey) && !graveyardsCurrent;
+
+  useEffect(() => {
+    formRef.current = form;
+  }, [form]);
 
   // Loads only the graveyards the signed-in user owns, for the picker.
   useEffect(() => {
     if (!token) return undefined;
 
+    const key = `${token}:${reloadKey}`;
     const controller = new AbortController();
 
     getDashboardGraveyards(token, {
@@ -167,24 +190,44 @@ export default function useBuryProjectController() {
       signal: controller.signal,
     })
       .then((body) => {
-        const items = Array.isArray(body?.data) ? body.data : [];
-        setGraveyards(items);
+        if (controller.signal.aborted) return;
+        const items = Array.isArray(body?.data) ? body.data : EMPTY_LIST;
+        setGraveyardsState({ key, items, error: null });
         setForm((current) => {
-          if (current.graveyard || items.length === 0) return current;
-          return { ...current, graveyard: items[0].id };
+          if (current.graveyard && items.some((item) => item.id === current.graveyard)) {
+            return current;
+          }
+          return { ...current, graveyard: items[0]?.id ?? "" };
         });
       })
       .catch((error) => {
-        if (error?.name !== "AbortError") {
-          setGraveyardsError(error?.message ?? "Could not load your graveyards.");
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setGraveyardsLoading(false);
+        if (error?.name === "AbortError" || controller.signal.aborted) return;
+        setGraveyardsState({
+          key,
+          items: EMPTY_LIST,
+          error: error?.message ?? "Could not load your graveyards.",
+        });
       });
 
     return () => controller.abort();
   }, [token, reloadKey]);
+
+  // After a failed submit, move focus to the first field with an error.
+  useEffect(() => {
+    if (!pendingFocusRef.current || saving) return;
+
+    const names = Object.keys(errors);
+    if (names.length === 0) return;
+
+    pendingFocusRef.current = false;
+    const formEl = formElRef.current;
+    if (!formEl) return;
+
+    const first = Array.from(formEl.elements).find(
+      (element) => element.name && names.includes(element.name),
+    );
+    first?.focus();
+  }, [errors, saving]);
 
   function handleChange(event) {
     const { name, value, type, checked } = event.target;
@@ -199,7 +242,13 @@ export default function useBuryProjectController() {
       delete next[name];
       return next;
     });
-    if (name === "repositoryUrl") setImportError(null);
+
+    if (name === "repositoryUrl") {
+      // The URL changed, so any import still in flight is for the wrong repo.
+      importIdRef.current += 1;
+      setImporting(false);
+      setImportError(null);
+    }
   }
 
   async function importRepository({ force = false } = {}) {
@@ -217,55 +266,70 @@ export default function useBuryProjectController() {
       setImportError("Enter a GitHub repository URL like https://github.com/owner/repo");
       return;
     }
-    if (importingRef.current) return;
     if (!force && url === lastImportedRef.current) return;
 
-    importingRef.current = true;
+    // A newer import supersedes any older one; stale responses are dropped.
+    importIdRef.current += 1;
+    const importId = importIdRef.current;
+
     setImporting(true);
     setImportError(null);
 
     try {
       const body = await importGithubRepository(token, url);
+      if (importId !== importIdRef.current) return;
+
       const github = body?.data?.github ?? {};
       lastImportedRef.current = github.repository_url || url;
 
-      setForm((current) => {
-        const next = {
-          ...current,
-          repositoryUrl: github.repository_url || current.repositoryUrl,
-          repoName: github.repo_name || current.repoName,
-          readme: github.readme ?? current.readme,
-          githubDescription: github.description ?? current.githubDescription,
-          mainLanguage: github.main_language ?? current.mainLanguage,
-          stars:
-            github.stars === undefined || github.stars === null
-              ? current.stars
-              : String(github.stars),
-          lastCommitDate:
-            toDateInput(github.last_commit_date) || current.lastCommitDate,
-          creationDate: toDateInput(github.creation_date) || current.creationDate,
-        };
+      const current = formRef.current;
+      const incoming = {
+        repoName: github.repo_name || undefined,
+        readme: github.readme ?? undefined,
+        githubDescription: github.description ?? undefined,
+        mainLanguage: github.main_language ?? undefined,
+        stars:
+          github.stars === undefined || github.stars === null
+            ? undefined
+            : String(github.stars),
+        lastCommitDate: toDateInput(github.last_commit_date) || undefined,
+        creationDate: toDateInput(github.creation_date) || undefined,
+      };
 
-        // Only pre-fill the written fields when they are still empty, so a
-        // re-import never overwrites the owner's own words.
-        if (!current.name.trim() && github.repo_name) {
-          next.name = github.repo_name.split("/").pop();
-        }
-        if (!current.description.trim() && github.description) {
-          next.description = github.description;
-        }
+      const next = { ...current };
+      if (github.repository_url) next.repositoryUrl = github.repository_url;
 
-        return next;
-      });
+      // An explicit re-import overwrites everything it imports. An automatic
+      // import only fills fields that are empty or still hold the previous
+      // imported value, so the user's own edits are never clobbered.
+      const applied = {};
+      for (const [field, value] of Object.entries(incoming)) {
+        if (value === undefined) continue;
+        const existing = current[field];
+        const untouched =
+          existing === "" || existing === importedValuesRef.current[field];
+        if (force || untouched) {
+          next[field] = value;
+          applied[field] = value;
+        }
+      }
+      importedValuesRef.current = { ...importedValuesRef.current, ...applied };
+
+      // Only pre-fill the project name when it is still empty.
+      if (!current.name.trim() && github.repo_name) {
+        next.name = github.repo_name.split("/").pop();
+      }
+
+      setForm(next);
     } catch (error) {
+      if (importId !== importIdRef.current) return;
       if (error?.status === 401) {
         setImportError("Your session expired. Please sign in again.");
       } else {
         setImportError(error?.message ?? "Could not import this repository.");
       }
     } finally {
-      importingRef.current = false;
-      setImporting(false);
+      if (importId === importIdRef.current) setImporting(false);
     }
   }
 
@@ -280,6 +344,8 @@ export default function useBuryProjectController() {
     event.preventDefault();
     if (savingRef.current) return;
 
+    formElRef.current = event.currentTarget;
+
     if (!token) {
       setFormError("Please sign in to bury a project.");
       return;
@@ -288,9 +354,14 @@ export default function useBuryProjectController() {
       setFormError("Create a graveyard first, then come back to bury a project.");
       return;
     }
+    if (importing) {
+      setFormError("The GitHub import is still running. Try again in a moment.");
+      return;
+    }
 
     const validationErrors = validate(form, graveyards);
     if (Object.keys(validationErrors).length > 0) {
+      pendingFocusRef.current = true;
       setErrors(validationErrors);
       return;
     }
@@ -342,8 +413,18 @@ export default function useBuryProjectController() {
         );
       } else if (error?.fields) {
         const { mapped, unmatched } = mapServerErrors(error.fields);
+        const hasMapped = Object.keys(mapped).length > 0;
+
+        pendingFocusRef.current = hasMapped;
         setErrors(mapped);
-        if (unmatched.length > 0) setFormError(unmatched.join(" "));
+
+        if (unmatched.length > 0) {
+          setFormError(unmatched.join(" "));
+        } else if (hasMapped) {
+          setFormError("Some fields need attention.");
+        } else {
+          setFormError(error?.message ?? "Could not bury the project.");
+        }
       } else {
         setFormError(error?.message ?? "Could not bury the project.");
       }
@@ -379,7 +460,8 @@ export default function useBuryProjectController() {
   }
 
   return {
-    isAuthenticated,
+    // Require both, so the view and the controller can never disagree.
+    isAuthenticated: Boolean(token) && Boolean(isAuthenticated),
     form,
     graveyards,
     graveyardOptions: graveyards.map((graveyard) => ({
@@ -399,10 +481,6 @@ export default function useBuryProjectController() {
     handleRepositoryBlur,
     importRepository,
     handleSubmit,
-    reloadGraveyards: () => {
-      setGraveyardsLoading(true);
-      setGraveyardsError(null);
-      setReloadKey((value) => value + 1);
-    },
+    reloadGraveyards: () => setReloadKey((value) => value + 1),
   };
 }

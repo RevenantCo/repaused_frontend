@@ -210,13 +210,20 @@ function GraveyardImage({graveNum}) {
 
 // Small tilts so the row of tombstones does not look perfectly machine-made.
 // Kept at module scope so the scene does not reshuffle on every render.
-const SCENE_TILTS = [-1.6, 1.2, -0.8, 1.8, -1.1, 0.9];
+const SCENE_TILTS = [-1.4, 1.2, -0.8, 1.6, -1.1, 0.9];
 
-const NIGHT_STARS = Array.from({ length: 34 }, (_, index) => ({
+const NIGHT_STARS = Array.from({ length: 46 }, (_, index) => ({
   left: `${(index * 37 + 11) % 100}%`,
-  top: `${(index * 53 + 7) % 56}%`,
-  size: index % 7 === 0 ? "3px" : "2px",
-  opacity: 0.18 + ((index * 13) % 5) * 0.12,
+  top: `${(index * 53 + 7) % 52}%`,
+  size: index % 9 === 0 ? "3px" : index % 4 === 0 ? "2px" : "1.5px",
+  opacity: 0.14 + ((index * 13) % 5) * 0.12,
+  twinkle: index % 5 === 0,
+}));
+
+const GRASS_TUFTS = Array.from({ length: 30 }, (_, index) => ({
+  left: `${(index * 3.4 + (index % 3) * 1.1).toFixed(2)}%`,
+  height: `${5 + ((index * 7) % 9)}px`,
+  delay: `${(index % 6) * 0.6}s`,
 }));
 
 /** Turns an API project into the shape TombstoneComponent expects. */
@@ -262,15 +269,23 @@ function ProjectGrave({ project, index }) {
   return (
     <Link
       to={`/projects/${project.id ?? project._id}`}
-      className="group block shrink-0 rounded-[160px_160px_16px_16px] transition-transform duration-300 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B3E378]/60"
+      aria-label={`Visit ${project.name ?? project.title ?? "project"}`}
+      className="group block shrink-0 cursor-pointer rounded-t-[999px] rounded-b-2xl transition-transform duration-300 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B3E378]/60"
     >
-      <div style={{ transform: `rotate(${tilt}deg)` }}>
+      <div
+        className="transition-transform duration-300 group-hover:rotate-0"
+        style={{ transform: `rotate(${tilt}deg)` }}
+      >
         <TombstoneComponent
           project={toTombstoneProject(project)}
           metadata={toTombstoneMetadata(project)}
-          className="transition-[filter,border-color] duration-300 group-hover:border-[#B3E378]/70 group-hover:drop-shadow-[0_0_24px_rgba(179,227,120,0.2)]"
+          className="group-hover:border-[#B3E378]/70 group-hover:shadow-[0_32px_70px_-30px_rgba(179,227,120,0.28)]"
         />
       </div>
+      <span
+        aria-hidden="true"
+        className="mt-1 block h-4 w-full rounded-full bg-black/40 blur-md"
+      />
     </Link>
   );
 }
@@ -283,19 +298,28 @@ function ProjectGrave({ project, index }) {
  *
  * @param {Object} props
  * @param {Array<{ id?: string, _id?: string, name?: string, title?: string, epitaph?: string, github?: object }>} [props.projects]
+ * @param {string} [props.emptyMessage]
  * @param {string} [props.className]
  */
-export function GraveyardVisualization({ projects = [], className = "" }) {
+export function GraveyardVisualization({
+  projects = [],
+  emptyMessage = "No graves have been dug here yet.",
+  className = "",
+}) {
   return (
     <section
+      aria-label="Graveyard scene"
       className={`relative overflow-hidden rounded-3xl border border-[#232823] bg-[#0D0F0D] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)] ${className}`}
     >
-      <div className="relative flex min-h-[30rem] flex-col overflow-hidden bg-linear-to-b from-[#0F120F] to-[#1C211C]">
+      <div className="relative flex min-h-[34rem] flex-col overflow-hidden bg-[linear-gradient(180deg,#070b0a_0%,#0d1310_38%,#141b15_66%,#0a0d0a_100%)]">
+        {/* Night sky */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
           {NIGHT_STARS.map((star, index) => (
             <span
               key={index}
-              className="absolute rounded-full bg-[#ece8df]"
+              className={`absolute rounded-full bg-[#ece8df] ${
+                star.twinkle ? "animate-pulse" : ""
+              }`}
               style={{
                 left: star.left,
                 top: star.top,
@@ -305,12 +329,29 @@ export function GraveyardVisualization({ projects = [], className = "" }) {
               }}
             />
           ))}
-          <div className="absolute right-8 top-8 size-14 rounded-full bg-[#ece8df] shadow-[0_0_70px_24px_rgba(236,232,223,0.18)]" />
-          <div className="absolute right-6 top-7 size-5 rounded-full bg-[#d8d4ca]/60" />
-          <div className="absolute right-15 top-14 size-3 rounded-full bg-[#d8d4ca]/50" />
+
+          {/* Moon with halo and craters */}
+          <div className="absolute right-10 top-10">
+            <div className="absolute inset-0 -m-16 rounded-full bg-[#ece8df]/[0.06] blur-2xl" />
+            <div className="relative size-16 rounded-full bg-linear-to-br from-[#f2eee3] to-[#c9c5bb] shadow-[0_0_60px_rgba(236,232,223,0.28)]">
+              <span className="absolute left-4 top-5 size-3 rounded-full bg-[#b9b5ab]/50" />
+              <span className="absolute right-4 top-9 size-2 rounded-full bg-[#b9b5ab]/45" />
+              <span className="absolute left-8 bottom-3 size-1.5 rounded-full bg-[#b9b5ab]/40" />
+            </div>
+          </div>
+
+          {/* Thin cloud bands */}
+          <div className="absolute left-[8%] top-[22%] h-5 w-56 rounded-full bg-[#d8d4ca]/[0.035] blur-xl" />
+          <div className="absolute right-[22%] top-[34%] h-4 w-72 rounded-full bg-[#d8d4ca]/[0.03] blur-xl" />
+
+          {/* Distant hills */}
+          <div className="absolute -left-24 bottom-20 h-44 w-[65%] rounded-[100%] bg-[#0b100c]" />
+          <div className="absolute -right-24 bottom-16 h-52 w-[70%] rounded-[100%] bg-[#0a0e0b]" />
+          <div className="absolute left-[18%] bottom-10 h-32 w-[70%] rounded-[100%] bg-[#0d120e]" />
         </div>
 
-        <div className="relative z-10 mt-auto flex flex-wrap items-end justify-center gap-x-5 gap-y-8 px-5 pb-14 pt-24 sm:px-8">
+        {/* Tombstones */}
+        <div className="relative z-10 mt-auto flex flex-wrap items-end justify-center gap-x-6 gap-y-10 px-5 pb-20 pt-28 sm:px-8">
           {projects.length > 0 ? (
             projects.map((project, index) => (
               <ProjectGrave
@@ -320,19 +361,45 @@ export function GraveyardVisualization({ projects = [], className = "" }) {
               />
             ))
           ) : (
-            <p className="mb-16 max-w-sm text-center font-serif text-lg italic text-[#6E726A]">
-              No graves have been dug here yet.
-            </p>
+            <div className="mb-8 flex flex-col items-center gap-3 text-center">
+              <span className="flex size-12 items-center justify-center rounded-full border border-[#2a2e28] bg-[#12140f]/80 text-[#6E726A]">
+                <Logo size={20} />
+              </span>
+              <p className="max-w-sm font-serif text-lg italic text-[#8a9087]">
+                {emptyMessage}
+              </p>
+            </div>
           )}
         </div>
 
+        {/* Ground, grass and fog */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-linear-to-t from-[#0A0B0A] via-[#0A0B0A]/65 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-[#070907] via-[#080b08]/85 to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-10 bottom-16 h-px bg-[#232823]"
+          className="pointer-events-none absolute inset-x-0 bottom-14 h-24 bg-linear-to-t from-[#0a0d0a]/70 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-12 h-4"
+        >
+          {GRASS_TUFTS.map((tuft, index) => (
+            <span
+              key={index}
+              className="absolute bottom-0 w-px rounded-full bg-[#2c3a2a]/80"
+              style={{
+                left: tuft.left,
+                height: tuft.height,
+                animationDelay: tuft.delay,
+              }}
+            />
+          ))}
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-10 bottom-12 h-px bg-linear-to-r from-transparent via-[#2a3328] to-transparent"
         />
       </div>
     </section>
@@ -348,11 +415,27 @@ export default function GraveyardComponent({
   count,
 }) {
   return (
-    <Link to={`/graveyard/${id}`} className="flex flex-col rounded-lg w-100 h-[22rem] bg-[#161916] border border-solid border-[#232823] overflow-hidden">
+    <Link
+      to={`/graveyard/${id}`}
+      aria-label={`Open graveyard ${title}`}
+      className="relative flex w-100 h-[22rem] flex-col overflow-hidden rounded-xl border border-solid border-[#232823] bg-[#161916] transition-transform duration-300 hover:-translate-y-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B3E378]/60"
+    >
       <GraveyardImage graveNum={count} />
-      <div className="flex flex-1 min-h-0 flex-col p-6">
-        <h1 className="line-clamp-2 break-words text-3xl font-bold">{title}</h1>
-        <p className="mt-1 line-clamp-2 text-sm text-[#A3A89F]">{description}</p>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-linear-to-b from-black/45 via-transparent to-transparent"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-black/55 via-transparent to-transparent"
+      />
+      <div className="relative flex flex-1 min-h-0 flex-col p-6">
+        <h1 className="line-clamp-2 break-words text-3xl font-bold text-[#ece8df]">
+          {title}
+        </h1>
+        <p className="mt-1 line-clamp-2 text-sm text-[#A3A89F]">
+          {description}
+        </p>
         <div className="mt-auto flex justify-between gap-3 pt-3">
           <div className="inline-flex min-w-0 items-center gap-2 relative flex-[0_0_auto]">
             <div
