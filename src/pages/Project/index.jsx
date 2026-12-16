@@ -414,6 +414,9 @@ export default function Project() {
         ? {
             ...prev,
             ...next,
+            graveyardId: next.graveyardId ?? prev.graveyardId,
+            viewer_has_flowered:
+              next.viewer_has_flowered || prev.viewer_has_flowered,
             author: {
               ...next.author,
               name: next.author.name || prev.author.name,
@@ -484,8 +487,12 @@ export default function Project() {
       fields.stars = "Stars must be a non-negative whole number";
     }
 
-    const commits = editForm.commits === "" ? 0 : Number(editForm.commits);
-    if (!Number.isInteger(commits) || commits < 0) {
+    const commits =
+      editForm.commits === "" ? null : Number(editForm.commits);
+    if (
+      commits !== null &&
+      (!Number.isInteger(commits) || commits < 0)
+    ) {
       fields.commits = "Commits must be a non-negative whole number";
     }
 

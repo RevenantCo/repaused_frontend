@@ -21,7 +21,7 @@ const EMPTY_FORM = {
   githubDescription: "",
   lastCommitDate: "",
   creationDate: "",
-  resurrected: false,
+  resurrection_enabled: false,
 };
 
 const GITHUB_URL_PATTERN =
@@ -29,7 +29,7 @@ const GITHUB_URL_PATTERN =
 
 const SERVER_FIELD_MAP = {
   graveyard: "graveyard",
-  resurrected: "resurrected",
+  resurrection_enabled: "resurrection_enabled",
   "github.repository_url": "repositoryUrl",
   "github.repo_name": "repoName",
   "github.readme": "readme",
@@ -322,7 +322,7 @@ export default function useBuryProjectController() {
         name: form.name.trim(),
         epitaph: form.epitaph.trim(),
         description: form.description.trim(),
-        resurrected: form.resurrected,
+        resurrection_enabled: form.resurrection_enabled,
         ...(Object.keys(github).length > 0 ? { github } : {}),
       });
 
@@ -356,7 +356,9 @@ export default function useBuryProjectController() {
   const previewProject = {
     title: form.name.trim() || "Untitled project",
     period: periodLabel(form.creationDate, form.lastCommitDate),
-    resurrected: form.resurrected,
+    // The checkbox only opens the grave to resurrection prayers; the project
+    // is still buried until the keeper marks it resurrected later.
+    resurrected: false,
     epitaph: form.epitaph.trim() || "No epitaph yet.",
     author: {
       initials: initialsFor(user?.name, user?.nickname),
