@@ -49,14 +49,14 @@ export function getGraveyardById(id) {
  * POST /api/graveyards
  *
  * @param {string} token
- * @param {{ title: string, description: string }} graveyard
+ * @param {{ title: string, description: string, is_public: boolean }} graveyard
  * @returns {Promise<{ message: string, data: object }>}
  */
-export function createGraveyard(token, { title, description }) {
+export function createGraveyard(token, { title, description, is_public }) {
   return request('/api/graveyards', {
     method: 'POST',
     token,
-    body: { title, description },
+    body: { title, description, is_public },
   });
 }
 
