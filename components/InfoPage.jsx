@@ -3,7 +3,7 @@ import Button from "./Button";
 import { ArrowLeft } from "./icons";
 
 // TODO: replace with a real address before launch.
-export const CONTACT_EMAIL = "hello@repaused.example";
+export const CONTACT_EMAIL = "revenant.labs.company@gmail.com";
 export const LAST_UPDATED = "December 16, 2026";
 
 export function List({ children }) {
