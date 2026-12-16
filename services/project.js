@@ -69,3 +69,18 @@ export function getProjects(filter, page, limit, options = {}) {
 
   return request(`/api/projects?${queryParams.toString()}`, { signal: options.signal });
 }
+
+/**
+ * Give one flower to a project (idempotent per user).
+ * POST /api/projects/:id/flowers
+ *
+ * @param {string} token
+ * @param {string} id
+ * @returns {Promise<{ data: { project_id: string, flowered: boolean, already_given: boolean, flower_count: number } }>}
+ */
+export function giveProjectFlower(token, id) {
+  return request(`/api/projects/${id}/flowers`, {
+    method: 'POST',
+    token,
+  });
+}

@@ -7,3 +7,4 @@ export * from './dashboard.js';
 export * from './home.js';
 export * from './stats.js';
 export * from './github.js';
+export * from './prayer.js';
