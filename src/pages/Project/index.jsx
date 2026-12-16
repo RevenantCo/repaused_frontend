@@ -19,7 +19,15 @@ import {
   Star,
   Trash,
 } from "../../../components/icons";
-import { createPrayer, decidePrayer, getDashboard, getGraveyardById, getProjectById, giveProjectFlower, updateProject } from "../../../services";
+import {
+  createPrayer,
+  decidePrayer,
+  getDashboard,
+  getGraveyardById,
+  getProjectById,
+  giveProjectFlower,
+  updateProject,
+} from "../../../services";
 import { useAuth } from "../../context/authContext";
 
 /* -------------------------------------------------------------------------- */
@@ -37,7 +45,11 @@ function formatRelativeDate(value) {
   if (!value) return "—";
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  return d.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 }
 
 /** Compute a human duration between two ISO-ish dates. */
@@ -157,7 +169,9 @@ export default function Project() {
                 id: gid,
                 title: g.data.title ?? "Graveyard",
                 description: g.data.description ?? "",
-                projectCount: Array.isArray(g.data.projects) ? g.data.projects.length : 0,
+                projectCount: Array.isArray(g.data.projects)
+                  ? g.data.projects.length
+                  : 0,
               });
             }
           } catch {
@@ -166,7 +180,8 @@ export default function Project() {
         }
       })
       .catch((err) => {
-        if (!cancelled) setLoadError(err?.message || "Could not load this project.");
+        if (!cancelled)
+          setLoadError(err?.message || "Could not load this project.");
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -179,7 +194,12 @@ export default function Project() {
 
   const github = project?.github ?? {};
   const author = project?.author ?? {};
-  const isKeeper = Boolean(isAuthenticated && user?.nickname && author.handle && user.nickname === author.handle);
+  const isKeeper = Boolean(
+    isAuthenticated &&
+    user?.nickname &&
+    author.handle &&
+    user.nickname === author.handle,
+  );
   const openToResurrection = Boolean(project?.resurrection_enabled);
 
   // Load incoming prayers for the keeper (from dashboard) and filter to this project.
@@ -192,7 +212,9 @@ export default function Project() {
       .then((body) => {
         if (cancelled) return;
         const items = body?.data?.incoming_prayers?.items ?? [];
-        const mine = items.filter((p) => String(p.project?.id ?? p.project) === String(project.id));
+        const mine = items.filter(
+          (p) => String(p.project?.id ?? p.project) === String(project.id),
+        );
         setIncomingPrayers(mine);
       })
       .catch(() => {
@@ -209,7 +231,7 @@ export default function Project() {
 
   const pendingPrayers = useMemo(
     () => incomingPrayers.filter((p) => p.status === "pending"),
-    [incomingPrayers]
+    [incomingPrayers],
   );
 
   const duration = useMemo(() => {
@@ -218,7 +240,8 @@ export default function Project() {
   }, [project, github.creation_date, github.last_commit_date]);
 
   async function handleGiveFlower() {
-    if (!project?.id) return;
+    const projectId = id ?? project?.id;
+    if (!projectId) return;
     if (!isAuthenticated || !token) {
       setFlowerMsg("Sign in to leave a flower.");
       return;
@@ -226,12 +249,20 @@ export default function Project() {
     setFlowering(true);
     setFlowerMsg("");
     try {
-      const res = await giveProjectFlower(token, project.id);
+      const res = await giveProjectFlower(token, projectId);
       const nextCount = res?.data?.flower_count;
       if (typeof nextCount === "number") setFlowerCount(nextCount);
-      setFlowerMsg(res?.data?.already_given ? "You already left a flower here." : "Flower left. 🥀");
+      setFlowerMsg(
+        res?.data?.already_given
+          ? "You already left a flower here."
+          : "Flower left. 🥀",
+      );
     } catch (err) {
-      setFlowerMsg(err?.message || "Could not leave a flower.");
+      const msg =
+        err?.status === 404
+          ? "Flower endpoint not found on the backend. Make sure the backend is running the latest code (POST /api/projects/:id/flowers) and restart it."
+          : err?.message || "Could not leave a flower.";
+      setFlowerMsg(msg);
     } finally {
       setFlowering(false);
     }
@@ -239,7 +270,8 @@ export default function Project() {
 
   async function handleSendPrayer(e) {
     e.preventDefault();
-    if (!project?.id) return;
+    const projectId = project?.id ?? id;
+    if (!projectId) return;
     if (!isAuthenticated || !token) {
       setPrayerFeedback({ type: "error", text: "Sign in to send a prayer." });
       return;
@@ -247,11 +279,18 @@ export default function Project() {
     setPrayerSending(true);
     setPrayerFeedback({ type: "", text: "" });
     try {
-      await createPrayer(token, project.id, { message: prayerMessage.trim() });
-      setPrayerFeedback({ type: "success", text: "Your prayer was sent to the keeper." });
+      await createPrayer(token, projectId, { message: prayerMessage.trim() });
+      setPrayerFeedback({
+        type: "success",
+        text: "Your prayer was sent to the keeper.",
+      });
       setPrayerMessage("");
     } catch (err) {
-      setPrayerFeedback({ type: "error", text: err?.message || "Could not send prayer." });
+      const msg =
+        err?.status === 404
+          ? "Prayer endpoint not available on the backend (missing POST /api/projects/:id/prayers)."
+          : err?.message || "Could not send prayer.";
+      setPrayerFeedback({ type: "error", text: msg });
     } finally {
       setPrayerSending(false);
     }
@@ -264,13 +303,20 @@ export default function Project() {
     setKeeperMsg({ type: "", text: "" });
     try {
       await updateProject(token, project.id, { resurrection_enabled: next });
-      setProject((prev) => (prev ? { ...prev, resurrection_enabled: next } : prev));
+      setProject((prev) =>
+        prev ? { ...prev, resurrection_enabled: next } : prev,
+      );
       setKeeperMsg({
         type: "success",
-        text: next ? "Resurrection is now open." : "Resurrection is now closed.",
+        text: next
+          ? "Resurrection is now open."
+          : "Resurrection is now closed.",
       });
     } catch (err) {
-      setKeeperMsg({ type: "error", text: err?.message || "Could not update resurrection setting." });
+      setKeeperMsg({
+        type: "error",
+        text: err?.message || "Could not update resurrection setting.",
+      });
     } finally {
       setToggleBusy(false);
     }
@@ -286,13 +332,23 @@ export default function Project() {
       setIncomingPrayers((prev) =>
         prev.map((p) =>
           String(p.id) === String(prayerId)
-            ? { ...p, status: updated?.status ?? action, decided_at: updated?.decided_at ?? p.decided_at }
-            : p
-        )
+            ? {
+                ...p,
+                status: updated?.status ?? action,
+                decided_at: updated?.decided_at ?? p.decided_at,
+              }
+            : p,
+        ),
       );
-      setKeeperMsg({ type: "success", text: action === "accepted" ? "Prayer accepted." : "Prayer rejected." });
+      setKeeperMsg({
+        type: "success",
+        text: action === "accepted" ? "Prayer accepted." : "Prayer rejected.",
+      });
     } catch (err) {
-      setKeeperMsg({ type: "error", text: err?.message || "Could not update prayer." });
+      setKeeperMsg({
+        type: "error",
+        text: err?.message || "Could not update prayer.",
+      });
     } finally {
       setPrayerActionId(null);
     }
@@ -331,7 +387,12 @@ export default function Project() {
     return (
       <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-5 py-10">
         <nav className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#6E726A]">
-          <Link to="/explore" className="transition-colors hover:text-[#B3E378]">Explore</Link>
+          <Link
+            to="/explore"
+            className="transition-colors hover:text-[#B3E378]"
+          >
+            Explore
+          </Link>
         </nav>
         <div className="rounded-xl border border-[#5C2A2A] bg-[#1A1212] p-6 text-sm text-[#F0C8C3]">
           {loadError || "Project not found."}
@@ -345,11 +406,17 @@ export default function Project() {
       {/* Breadcrumb */}
       <nav className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#6E726A]">
         {graveyard?.id ? (
-          <Link to={`/graveyard/${graveyard.id}`} className="transition-colors hover:text-[#B3E378]">
+          <Link
+            to={`/graveyard/${graveyard.id}`}
+            className="transition-colors hover:text-[#B3E378]"
+          >
             {graveyard.title}
           </Link>
         ) : (
-          <Link to="/explore" className="transition-colors hover:text-[#B3E378]">
+          <Link
+            to="/explore"
+            className="transition-colors hover:text-[#B3E378]"
+          >
             Explore
           </Link>
         )}
@@ -367,10 +434,6 @@ export default function Project() {
         <div
           aria-hidden="true"
           className="pointer-events-none absolute left-1/2 top-1/2 h-90 w-160 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
-          style={{
-            background:
-              "radial-gradient(closest-side, rgba(124,58,237,0.35), transparent)",
-          }}
         />
         <div className="relative w-full max-w-2xl rounded-t-[999px] border border-[#2a2e28] bg-linear-to-b from-[#191c17] via-[#141713] to-[#0e100c] px-6 pb-8 pt-14 text-center">
           <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-[#6E726A]">
@@ -425,20 +488,28 @@ export default function Project() {
             disabled={flowering}
             className="inline-flex items-center gap-1.5 rounded-full border border-[#232823] bg-[#12140f] px-3 py-1.5 text-xs text-[#A3A89F] transition-colors hover:border-[#B3E378]/40 hover:text-[#B3E378] disabled:opacity-60"
             aria-label="Leave a flower"
-            title={isAuthenticated ? "Leave a flower" : "Sign in to leave a flower"}
+            title={
+              isAuthenticated ? "Leave a flower" : "Sign in to leave a flower"
+            }
           >
             <Flower size={12} className="text-[#B3E378]" />
-            <span className="font-mono text-[11px] text-[#ece8df]">{flowerCount}</span>
-            <span className="hidden sm:inline">{flowering ? "Leaving..." : "Leave a flower"}</span>
+            <span className="font-mono text-[11px] text-[#ece8df]">
+              {flowerCount}
+            </span>
+            <span className="hidden sm:inline">
+              {flowering ? "Leaving..." : "Leave a flower"}
+            </span>
           </button>
 
-          <a
-            href="#prayers"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#8B5CF6]/40 bg-[#8B5CF6]/10 px-3 py-1.5 text-xs font-medium text-[#c4b5fd] transition-colors hover:bg-[#8B5CF6]/20"
-          >
-            <Candle size={12} />
-            {isKeeper ? "View prayers" : "Send a prayer"}
-          </a>
+          {openToResurrection && (
+            <a
+              href="#prayers"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#8B5CF6]/40 bg-[#8B5CF6]/10 px-3 py-1.5 text-xs font-medium text-[#c4b5fd] transition-colors hover:bg-[#8B5CF6]/20"
+            >
+              <Candle size={12} />
+              {isKeeper ? "View prayers" : "Send a prayer"}
+            </a>
+          )}
 
           <button
             type="button"
@@ -468,7 +539,9 @@ export default function Project() {
             </>
           )}
         </div>
-        {flowerMsg && <p className="font-mono text-[10px] text-[#A3A89F]">{flowerMsg}</p>}
+        {flowerMsg && (
+          <p className="font-mono text-[10px] text-[#A3A89F]">{flowerMsg}</p>
+        )}
       </div>
 
       {/* Content grid */}
@@ -544,7 +617,8 @@ export default function Project() {
                 <div>
                   <p className="text-sm text-[#ece8df]">Resurrection</p>
                   <p className="mt-1 text-xs leading-5 text-[#A3A89F]">
-                    Only signed-in developers can send prayers to continue as a fork. Off = nobody can.
+                    Only signed-in developers can send prayers to continue as a
+                    fork. Off = nobody can.
                   </p>
                 </div>
                 <button
@@ -570,7 +644,9 @@ export default function Project() {
                 <div className="mt-3 flex items-start gap-2 rounded-lg border border-[#3a3420] bg-[#1d1a10] p-3 text-xs leading-5 text-[#d6c08a]">
                   <Alert size={13} className="mt-0.5 shrink-0" />
                   <span>
-                    {pendingPrayers.length} prayer{pendingPrayers.length === 1 ? "" : "s"} waiting. Turning resurrection off keeps them — it just stops new ones.
+                    {pendingPrayers.length} prayer
+                    {pendingPrayers.length === 1 ? "" : "s"} waiting. Turning
+                    resurrection off keeps them — it just stops new ones.
                   </span>
                 </div>
               )}
@@ -595,10 +671,15 @@ export default function Project() {
                   {prayersLoading ? (
                     <p className="text-xs text-[#6E726A]">Loading prayers...</p>
                   ) : incomingPrayers.length === 0 ? (
-                    <p className="text-xs text-[#6E726A]">No prayers for this project yet.</p>
+                    <p className="text-xs text-[#6E726A]">
+                      No prayers for this project yet.
+                    </p>
                   ) : (
                     incomingPrayers.map((prayer) => (
-                      <div key={prayer.id} className="rounded-lg border border-[#232823] bg-[#0f120f] p-3">
+                      <div
+                        key={prayer.id}
+                        className="rounded-lg border border-[#232823] bg-[#0f120f] p-3"
+                      >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <p className="truncate text-xs text-[#ece8df]">
@@ -608,27 +689,37 @@ export default function Project() {
                               {formatRelativeDate(prayer.created_at)}
                             </p>
                           </div>
-                          <span className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] ${PRAYER_STATUS_STYLES[prayer.status] || PRAYER_STATUS_STYLES.pending}`}>
+                          <span
+                            className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] ${PRAYER_STATUS_STYLES[prayer.status] || PRAYER_STATUS_STYLES.pending}`}
+                          >
                             {prayer.status}
                           </span>
                         </div>
                         {prayer.message && (
-                          <p className="mt-2 text-xs leading-5 text-[#A3A89F]">“{prayer.message}”</p>
+                          <p className="mt-2 text-xs leading-5 text-[#A3A89F]">
+                            “{prayer.message}”
+                          </p>
                         )}
                         {prayer.status === "pending" && (
                           <div className="mt-3 flex gap-2">
                             <button
                               type="button"
                               disabled={prayerActionId === prayer.id}
-                              onClick={() => handlePrayerDecision(prayer.id, "accepted")}
+                              onClick={() =>
+                                handlePrayerDecision(prayer.id, "accepted")
+                              }
                               className="rounded-lg border border-[#B3E378]/30 bg-[#B3E378]/10 px-2.5 py-1.5 text-[11px] text-[#B3E378] transition-colors hover:bg-[#B3E378]/20 disabled:opacity-60"
                             >
-                              {prayerActionId === prayer.id ? "Saving..." : "Accept"}
+                              {prayerActionId === prayer.id
+                                ? "Saving..."
+                                : "Accept"}
                             </button>
                             <button
                               type="button"
                               disabled={prayerActionId === prayer.id}
-                              onClick={() => handlePrayerDecision(prayer.id, "rejected")}
+                              onClick={() =>
+                                handlePrayerDecision(prayer.id, "rejected")
+                              }
                               className="rounded-lg border border-[#3A2E2D] bg-[#191514] px-2.5 py-1.5 text-[11px] text-[#E8CFCB] transition-colors hover:border-[#B96B66]/50 disabled:opacity-60"
                             >
                               Reject
@@ -642,7 +733,9 @@ export default function Project() {
               )}
 
               {keeperMsg.text && (
-                <p className={`mt-3 text-xs ${keeperMsg.type === "error" ? "text-[#F0C8C3]" : "text-[#B3E378]"}`}>
+                <p
+                  className={`mt-3 text-xs ${keeperMsg.type === "error" ? "text-[#F0C8C3]" : "text-[#B3E378]"}`}
+                >
                   {keeperMsg.text}
                 </p>
               )}
@@ -671,19 +764,28 @@ export default function Project() {
                 </span>
               </div>
               <p className="mt-3 text-sm leading-6 text-[#c8ccc4]">
-                The keeper is open to resurrection prayers for <span className="text-[#ece8df]">{project.name}</span>.
-                Send a short message with your plan.
+                The keeper is open to resurrection prayers for{" "}
+                <span className="text-[#ece8df]">{project.name}</span>. Send a
+                short message with your plan.
               </p>
 
               {!isAuthenticated ? (
                 <div className="mt-3 space-y-3">
-                  <p className="text-xs text-[#A3A89F]">Sign in to send a prayer to the keeper.</p>
-                  <Button to="/signin" className="w-full" icon={<Candle size={14} />}>
+                  <p className="text-xs text-[#A3A89F]">
+                    Sign in to send a prayer to the keeper.
+                  </p>
+                  <Button
+                    to="/signin"
+                    className="w-full"
+                    icon={<Candle size={14} />}
+                  >
                     Sign in to pray
                   </Button>
                 </div>
               ) : isKeeper ? (
-                <p className="mt-3 text-xs text-[#A3A89F]">You are the keeper of this project.</p>
+                <p className="mt-3 text-xs text-[#A3A89F]">
+                  You are the keeper of this project.
+                </p>
               ) : (
                 <form onSubmit={handleSendPrayer} className="mt-3 space-y-3">
                   <label className="block">
@@ -711,7 +813,9 @@ export default function Project() {
               )}
 
               {prayerFeedback.text && (
-                <p className={`mt-3 text-xs ${prayerFeedback.type === "error" ? "text-[#F0C8C3]" : "text-[#B3E378]"}`}>
+                <p
+                  className={`mt-3 text-xs ${prayerFeedback.type === "error" ? "text-[#F0C8C3]" : "text-[#B3E378]"}`}
+                >
                   {prayerFeedback.text}
                 </p>
               )}
@@ -725,7 +829,8 @@ export default function Project() {
                 </span>
               </div>
               <p className="mt-3 text-sm leading-6 text-[#A3A89F]">
-                The keeper is not accepting resurrection prayers for this project right now.
+                The keeper is not accepting resurrection prayers for this
+                project right now.
               </p>
             </section>
           )}
@@ -823,18 +928,26 @@ export default function Project() {
                 className="mt-3 flex items-center justify-between gap-3 rounded-lg transition-colors hover:text-[#ece8df]"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm text-[#ece8df]">{graveyard.title}</p>
+                  <p className="truncate text-sm text-[#ece8df]">
+                    {graveyard.title}
+                  </p>
                   <p className="mt-0.5 text-[11px] text-[#6E726A]">
-                    {graveyard.projectCount} project{graveyard.projectCount === 1 ? "" : "s"}
+                    {graveyard.projectCount} project
+                    {graveyard.projectCount === 1 ? "" : "s"}
                   </p>
                 </div>
-                <ChevronDown size={13} className="-rotate-90 shrink-0 text-[#6E726A]" />
+                <ChevronDown
+                  size={13}
+                  className="-rotate-90 shrink-0 text-[#6E726A]"
+                />
               </Link>
             ) : (
               <div className="mt-3 flex items-center justify-between">
                 <div>
                   <p className="text-sm text-[#A3A89F]">
-                    {project.graveyardId ? "Loading graveyard..." : "Unknown graveyard"}
+                    {project.graveyardId
+                      ? "Loading graveyard..."
+                      : "Unknown graveyard"}
                   </p>
                   <p className="mt-0.5 text-[11px] text-[#6E726A]">—</p>
                 </div>
