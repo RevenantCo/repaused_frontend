@@ -923,33 +923,6 @@ export default function AdminView({
         onSelectTab={selectTab}
       />
 
-      <div
-        role="group"
-        aria-label="Admin sections"
-        className="flex flex-wrap gap-2"
-      >
-        {tabs.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => selectTab(item.id)}
-            aria-pressed={tab === item.id}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B3E378]/60 ${
-              tab === item.id
-                ? "border-[#B3E378]/50 bg-[#B3E378]/10 text-[#B3E378]"
-                : "border-[#232823] bg-[#0D0F0D] text-[#A3A89F] hover:border-[#B3E378]/40 hover:text-[#ece8df]"
-            }`}
-          >
-            {item.label}
-            {typeof item.count === "number" && (
-              <span className="font-mono text-[10px] text-[#6E726A]">
-                {item.count}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-
       {moderationError && (
         <p
           role="alert"
