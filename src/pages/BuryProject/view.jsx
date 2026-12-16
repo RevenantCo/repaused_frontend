@@ -341,8 +341,8 @@ export default function BuryProjectView({
           <label className="flex cursor-pointer items-start gap-3 rounded-3xl border border-[#232823] bg-[#0D0F0D] p-6 sm:p-8">
             <input
               type="checkbox"
-              name="resurrected"
-              checked={form.resurrected}
+              name="resurrection_enabled"
+              checked={form.resurrection_enabled}
               onChange={handleChange}
               disabled={saving}
               className="mt-1 size-4 shrink-0 accent-[#B3E378]"

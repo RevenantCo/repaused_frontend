@@ -23,8 +23,8 @@ import { request } from './api.js';
  *   }>
  * }> }>}
  */
-export function getDashboard(token) {
-  return request('/api/dashboard', { token });
+export function getDashboard(token, options = {}) {
+  return request('/api/dashboard', { token, signal: options.signal });
 }
 
 function buildDashboardListUrl(path, options = {}) {

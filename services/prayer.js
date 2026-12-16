@@ -33,3 +33,21 @@ export function decidePrayer(token, prayerId, action) {
     body: { action },
   });
 }
+
+/**
+ * Respond to a prayer the keeper has accepted (requester only).
+ * PATCH /api/prayers/:id/respond
+ *
+ * @param {string} token
+ * @param {string} prayerId
+ * @param {'resurrect'|'decline'} action
+ * @returns {Promise<{ data: { request_id: string, project_id: string, project_name: string,
+ *   resurrected?: boolean, status?: string } }>}
+ */
+export function respondToPrayer(token, prayerId, action) {
+  return request(`/api/prayers/${prayerId}/respond`, {
+    method: 'PATCH',
+    token,
+    body: { action },
+  });
+}

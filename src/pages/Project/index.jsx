@@ -128,6 +128,7 @@ const PRAYER_STATUS_STYLES = {
   pending: "border-[#E9A55B]/30 bg-[#E9A55B]/10 text-[#E9A55B]",
   accepted: "border-[#B3E378]/30 bg-[#B3E378]/10 text-[#B3E378]",
   rejected: "border-[#6E726A]/40 bg-[#1A1D1A] text-[#A3A89F]",
+  declined: "border-[#6E726A]/40 bg-[#1A1D1A] text-[#A3A89F]",
 };
 
 /* -------------------------------------------------------------------------- */
@@ -414,6 +415,9 @@ export default function Project() {
         ? {
             ...prev,
             ...next,
+            graveyardId: next.graveyardId ?? prev.graveyardId,
+            viewer_has_flowered:
+              next.viewer_has_flowered || prev.viewer_has_flowered,
             author: {
               ...next.author,
               name: next.author.name || prev.author.name,
@@ -484,8 +488,12 @@ export default function Project() {
       fields.stars = "Stars must be a non-negative whole number";
     }
 
-    const commits = editForm.commits === "" ? 0 : Number(editForm.commits);
-    if (!Number.isInteger(commits) || commits < 0) {
+    const commits =
+      editForm.commits === "" ? null : Number(editForm.commits);
+    if (
+      commits !== null &&
+      (!Number.isInteger(commits) || commits < 0)
+    ) {
       fields.commits = "Commits must be a non-negative whole number";
     }
 
