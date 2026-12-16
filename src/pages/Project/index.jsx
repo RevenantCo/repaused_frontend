@@ -128,6 +128,7 @@ const PRAYER_STATUS_STYLES = {
   pending: "border-[#E9A55B]/30 bg-[#E9A55B]/10 text-[#E9A55B]",
   accepted: "border-[#B3E378]/30 bg-[#B3E378]/10 text-[#B3E378]",
   rejected: "border-[#6E726A]/40 bg-[#1A1D1A] text-[#A3A89F]",
+  declined: "border-[#6E726A]/40 bg-[#1A1D1A] text-[#A3A89F]",
 };
 
 /* -------------------------------------------------------------------------- */

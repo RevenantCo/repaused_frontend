@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Menu, MoundShovel, X } from "lucide-react";
 import { useAuth } from "../src/context/authContext";
 import Button from "./Button";
+import NotificationBell from "./NotificationBell";
 import { ChevronDown, Grid, Logo, LogOut, Shield } from "./icons";
 
 function getInitials(user) {
@@ -172,6 +173,7 @@ export default function Header() {
         <div className="flex items-center gap-2 sm:gap-3">
           {isAuthenticated ? (
             <>
+              <NotificationBell />
               <Button
                 to="/bury-project"
                 icon={<MoundShovel size={18} />}
