@@ -43,10 +43,18 @@ export default function useCreateGraveyardController() {
         is_public: form.visibility === "public",
       });
       navigate("/dashboard");
-    } catch (requestError) {
-      setError(requestError.message);
+    } catch (error) {
+      if (error?.status === 401) {
+        setFormError("Your session expired. Please sign in again.");
+      } else if (error?.fields) {
+        const { mapped, unmatched } = mapServerErrors(error.fields);
+        setErrors(mapped);
+        if (unmatched.length > 0) setFormError(unmatched.join(" "));
+      } else {
+        setFormError(error?.message ?? "Could not create the graveyard.");
+      }
     } finally {
-      submittingRef.current = false;
+      savingRef.current = false;
       setSaving(false);
     }
   }
@@ -54,9 +62,9 @@ export default function useCreateGraveyardController() {
   const handle = user?.nickname || "you";
   const previewGraveyard = {
     id: "preview",
-    title: form.title.trim() || "Your graveyard",
+    title: form.title.trim() || "No title yet",
     description:
-      form.description.trim() || "A quiet place for unfinished projects.",
+      form.description.trim() || "No description.",
     owner: { initials: handle.slice(0, 2).toUpperCase(), handle },
     count: 0,
   };

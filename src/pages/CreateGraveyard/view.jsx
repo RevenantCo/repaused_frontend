@@ -2,9 +2,9 @@ import { Link } from "react-router-dom";
 import Button from "../../../components/Button";
 import GraveyardComponent from "../../../components/Graveyard";
 import Input from "../../../components/Input";
-import { ArrowLeft, Ghost, Plus } from "../../../components/icons";
 import Select from "../../../components/Select";
 import TextArea from "../../../components/TextArea";
+import { Alert, ArrowLeft, Ghost, Plus } from "../../../components/icons";
 
 export default function CreateGraveyardView({
   form,
@@ -21,7 +21,7 @@ export default function CreateGraveyardView({
       <main className="mx-auto flex w-full max-w-3xl flex-col items-center gap-5 px-5 py-24 text-center">
         <h1 className="font-serif text-4xl text-[#ece8df]">Create a graveyard</h1>
         <p className="text-sm text-[#A3A89F]">
-          Sign in to create and manage your graveyards.
+          Sign in to open a resting place for your projects.
         </p>
         <Button to="/signin">Sign in</Button>
       </main>
@@ -56,7 +56,17 @@ export default function CreateGraveyardView({
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:items-start">
-        <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-6" noValidate>
+          {formError && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-xl border border-[#B85C55]/40 bg-[#B85C55]/10 px-3.5 py-3 text-sm text-[#f0c8c3]"
+            >
+              <Alert size={16} className="mt-0.5 shrink-0 text-[#E9A55B]" />
+              <span>{formError}</span>
+            </div>
+          )}
+
           <section className="flex flex-col gap-5 rounded-3xl border border-[#232823] bg-[#0D0F0D] p-6 sm:p-8">
             <div>
               <h2 className="font-serif text-2xl text-[#ece8df]">The plot</h2>
@@ -67,6 +77,7 @@ export default function CreateGraveyardView({
 
             <Input
               id="title"
+              name="title"
               label="Graveyard name"
               icon={Ghost}
               placeholder="Hackathon Hauntings"
@@ -78,6 +89,7 @@ export default function CreateGraveyardView({
             />
             <TextArea
               id="description"
+              name="description"
               label="Description"
               rows={5}
               hint="A short note about the kind of projects buried here."
@@ -96,11 +108,14 @@ export default function CreateGraveyardView({
 
             <Select
               id="visibility"
+              name="visibility"
               label="Visibility"
               options={visibilityOptions}
               value={form.visibility}
               onChange={handleChange}
               hint="You can change this later. You will be the owner of this graveyard."
+              error={errors.visibility}
+              disabled={saving}
             />
           </section>
 
@@ -139,7 +154,7 @@ export default function CreateGraveyardView({
           </div>
 
           <div className="pointer-events-none flex justify-center rounded-3xl border border-[#232823] bg-[#0D0F0D] p-5">
-            <GraveyardComponent {...previewGraveyard} />
+            <GraveyardComponent {...preview} />
           </div>
 
           <p className="text-center font-mono text-[10px] uppercase tracking-[0.16em] text-[#6E726A]">
