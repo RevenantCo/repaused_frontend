@@ -1,8 +1,5 @@
-const FIELD_CLASSES =
-  "w-full rounded-xl border border-[#363C36] bg-[#161916] px-3.5 py-3 text-[#ece8df] transition placeholder:text-[#6E726A] focus:border-[#B3E378] focus:outline-none focus:ring-2 focus:ring-[#B3E378]/20";
-
 /**
- * Labelled multi-line text field with an optional hint.
+ * Labelled multi-line text field with an optional hint and error.
  *
  * Pass the same props you would give a native `<textarea>`: `value`,
  * `onChange`, `defaultValue`, `required`...
@@ -13,7 +10,10 @@ const FIELD_CLASSES =
  * @param {string} props.label
  * @param {number} [props.rows]             Defaults to 3.
  * @param {string} [props.defaultValue]
- * @param {React.ReactNode} [props.hint]    Helper text shown under the label.
+ * @param {React.ReactNode} [props.hint]    Helper text shown under the field.
+ * @param {React.ReactNode} [props.error]   Error text; also turns the field red.
+ * @param {boolean} [props.required]
+ * @param {boolean} [props.disabled]
  * @param {string} [props.className]        Extra classes for the textarea.
  */
 export default function TextArea({
@@ -21,32 +21,61 @@ export default function TextArea({
   name,
   label,
   hint,
+  error,
   rows = 3,
   defaultValue,
+  required = false,
+  disabled = false,
   className = "",
   ...props
 }) {
   const hintId = hint ? `${id}-hint` : undefined;
+  const errorId = error ? `${id}-error` : undefined;
+  const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="ml-1 text-sm text-[#ece8df]">
+      <label
+        htmlFor={id}
+        className="ml-1 flex items-center gap-1.5 text-sm text-[#ece8df]"
+      >
         {label}
+        {required && (
+          <span className="text-[#B85C55]" aria-hidden="true">
+            *
+          </span>
+        )}
       </label>
-      {hint && (
-        <p id={hintId} className="ml-1 text-xs leading-5 text-[#6E726A]">
-          {hint}
-        </p>
-      )}
+
       <textarea
         id={id}
         name={name ?? id}
         rows={rows}
         defaultValue={defaultValue}
-        aria-describedby={hintId}
-        className={`${FIELD_CLASSES} resize-none leading-6 ${className}`}
+        required={required}
+        disabled={disabled}
+        aria-required={required}
+        aria-invalid={Boolean(error)}
+        aria-describedby={describedBy}
+        className={`w-full resize-none rounded-xl border bg-[#161916] px-3.5 py-3 leading-6 text-[#ece8df] transition placeholder:text-[#6E726A] focus:outline-none focus:ring-2 disabled:opacity-50 ${
+          error
+            ? "border-[#B85C55] focus:border-[#B85C55] focus:ring-[#B85C55]/20"
+            : "border-[#363C36] focus:border-[#B3E378] focus:ring-[#B3E378]/20"
+        } ${className}`}
         {...props}
       />
+
+      {hint && (
+        <p id={hintId} className="ml-1 text-xs leading-5 text-[#6E726A]">
+          {hint}
+        </p>
+      )}
+
+      {error && (
+        <p id={errorId} className="ml-1 text-xs text-[#f0c8c3]">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

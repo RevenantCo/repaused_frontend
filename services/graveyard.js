@@ -66,7 +66,7 @@ export function createGraveyard(token, { title, description, is_public }) {
  *
  * @param {string} token
  * @param {string} id
- * @param {{ title?: string, description?: string }} updates
+ * @param {{ title?: string, description?: string, is_public?: boolean }} updates
  * @returns {Promise<{ message: string, data: object }>}
  */
 export function updateGraveyard(token, id, updates) {
