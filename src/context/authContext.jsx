@@ -25,6 +25,9 @@ export function AuthProvider({ children }) {
     const storedToken = localStorage.getItem("token");
     return storedToken ? userFromToken(storedToken) : null;
   });
+  const [isUserLoading, setIsUserLoading] = useState(() =>
+    Boolean(localStorage.getItem("token")),
+  );
 
   // Refresh the session on load (and whenever the token changes) so the header
   // knows who is signed in even after a page reload.
@@ -46,6 +49,9 @@ export function AuthProvider({ children }) {
           setToken(null);
           setUser(null);
         }
+      })
+      .finally(() => {
+        if (!cancelled) setIsUserLoading(false);
       });
 
     return () => {
@@ -56,6 +62,7 @@ export function AuthProvider({ children }) {
   function login(newToken, nextUser = null) {
     localStorage.setItem("token", newToken);
     setUser(nextUser ?? userFromToken(newToken));
+    setIsUserLoading(true);
     setToken(newToken);
   }
 
@@ -63,6 +70,7 @@ export function AuthProvider({ children }) {
     localStorage.removeItem("token");
     setToken(null);
     setUser(null);
+    setIsUserLoading(false);
   }
 
   return (
@@ -71,6 +79,7 @@ export function AuthProvider({ children }) {
         token,
         user,
         isAuthenticated: Boolean(token),
+        isUserLoading,
         login,
         logout,
       }}

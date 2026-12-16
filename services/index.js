@@ -9,3 +9,4 @@ export * from './stats.js';
 export * from './github.js';
 export * from './prayer.js';
 export * from './notifications.js';
+export * from './admin.js';

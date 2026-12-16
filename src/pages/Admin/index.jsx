@@ -1,10 +1,7 @@
-import PagePlaceholder from "../../../components/PagePlaceholder";
+import useAdminController from "./controller";
+import AdminView from "./view";
 
 export default function Admin() {
-  return (
-    <PagePlaceholder
-      title="Admin"
-      description="Moderate graveyards, review reports, and keep the archive healthy."
-    />
-  );
+  const controller = useAdminController();
+  return <AdminView {...controller} />;
 }
