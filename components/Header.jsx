@@ -276,15 +276,7 @@ export default function Header() {
           mobileOpen ? "max-h-[32rem]" : "max-h-0 border-t-transparent"
         } transition-[max-height] duration-200 ease-out`}
       >
-        <div className="space-y-3 px-4 pb-4 pt-3">
-          <div className="flex items-center gap-2 px-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#6E726A]">
-            <span className="h-px flex-1 bg-[#232823]" />
-            <span className="inline-flex items-center gap-1">
-              <span aria-hidden="true" className="text-[#B3E378]">✦</span>
-              wander around
-            </span>
-            <span className="h-px flex-1 bg-[#232823]" />
-          </div>
+        <div className="space-y-3 px-4 pb-4 pt-3 flex gap-3 flex-col-reverse">
 
           <nav className="flex flex-col gap-1">
             <NavItem mobile to="/explore" label="Explore" active={isActive("/explore")} onNavigate={closeMobile} />

@@ -66,11 +66,6 @@ export default function HeroSection({ featuredProjects, featuredLoading, feature
 
       <div className="relative mx-auto grid w-full max-w-350 grid-cols-1 items-center gap-10 px-5 py-16 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] lg:py-20">
         <div className="flex max-w-2xl flex-col gap-6">
-          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#232823] bg-[#12140f] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#A3A89F]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#B3E378]" />
-            {projectTotal} projects laid to rest · {resurrectedTotal} resurrected
-          </div>
-
           <h1 className="font-serif text-5xl leading-[1.05] tracking-[-1.5px] text-[#ece8df] sm:text-6xl lg:text-7xl">
             Where side projects{" "}
             <span className="italic text-[#B3E378]">rest in peace.</span>
