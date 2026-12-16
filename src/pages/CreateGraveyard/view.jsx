@@ -98,6 +98,7 @@ export default function CreateGraveyardView({
               onChange={handleChange}
               error={errors.description}
               disabled={saving}
+              required
             />
           </section>
 

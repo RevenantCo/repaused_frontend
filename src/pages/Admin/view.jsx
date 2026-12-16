@@ -128,7 +128,6 @@ function FilterSelect({ label, value, onChange, options }) {
           </option>
         ))}
       </select>
-      <ChevronDown size={12} className="text-[#6E726A]" />
     </label>
   );
 }
