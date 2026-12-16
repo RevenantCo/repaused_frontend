@@ -57,15 +57,6 @@ export default function CreateGraveyardView({
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:items-start">
         <form onSubmit={handleSubmit} className="flex flex-col gap-6" noValidate>
-          {formError && (
-            <div
-              role="alert"
-              className="flex items-start gap-2 rounded-xl border border-[#B85C55]/40 bg-[#B85C55]/10 px-3.5 py-3 text-sm text-[#f0c8c3]"
-            >
-              <Alert size={16} className="mt-0.5 shrink-0 text-[#E9A55B]" />
-              <span>{formError}</span>
-            </div>
-          )}
 
           <section className="flex flex-col gap-5 rounded-3xl border border-[#232823] bg-[#0D0F0D] p-6 sm:p-8">
             <div>
@@ -114,7 +105,6 @@ export default function CreateGraveyardView({
               value={form.visibility}
               onChange={handleChange}
               hint="You can change this later. You will be the owner of this graveyard."
-              error={errors.visibility}
               disabled={saving}
             />
           </section>
@@ -154,7 +144,7 @@ export default function CreateGraveyardView({
           </div>
 
           <div className="pointer-events-none flex justify-center rounded-3xl border border-[#232823] bg-[#0D0F0D] p-5">
-            <GraveyardComponent {...preview} />
+            <GraveyardComponent {...previewGraveyard} />
           </div>
 
           <p className="text-center font-mono text-[10px] uppercase tracking-[0.16em] text-[#6E726A]">

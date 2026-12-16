@@ -69,3 +69,50 @@ export function getProjects(filter, page, limit, options = {}) {
 
   return request(`/api/projects?${queryParams.toString()}`, { signal: options.signal });
 }
+
+/**
+ * Give one flower to a project (idempotent per user).
+ * POST /api/projects/:id/flowers
+ *
+ * @param {string} token
+ * @param {string} id
+ * @returns {Promise<{ data: { project_id: string, flowered: boolean, already_given: boolean, flower_count: number } }>}
+ */
+export function giveProjectFlower(token, id) {
+  return request(`/api/projects/${id}/flowers`, {
+    method: 'POST',
+    token,
+  });
+}
+
+/**
+ * Delete a project you own (exhume its grave).
+ * DELETE /api/projects/:id
+ *
+ * @param {string} token
+ * @param {string} id
+ * @returns {Promise<{ message: string }>}
+ */
+export function deleteProject(token, id) {
+  return request(`/api/projects/${id}`, {
+    method: 'DELETE',
+    token,
+  });
+}
+
+/**
+ * List resurrection prayers for a project you own.
+ * GET /api/projects/:id/prayers
+ *
+ * @param {string} token
+ * @param {string} id
+ * @returns {Promise<{ data: Array<{ id: string, requester: { nickname: string|null },
+ *   message: string, status: 'pending'|'accepted'|'rejected',
+ *   created_at: string, decided_at: string|null }> }>}
+ */
+export function getProjectPrayers(token, id) {
+  return request(`/api/projects/${id}/prayers`, {
+    method: 'GET',
+    token,
+  });
+}
