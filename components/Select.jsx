@@ -72,11 +72,6 @@ export default function Select({
             </option>
           ))}
         </select>
-        <ChevronDown
-          size={16}
-          aria-hidden="true"
-          className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6E726A]"
-        />
       </div>
 
       {hint && (
