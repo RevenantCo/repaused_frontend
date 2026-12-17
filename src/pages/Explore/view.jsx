@@ -84,7 +84,7 @@ export default function ExploreView({
               </option>
             ))}
           </select>
-          <ChevronDown size={12} className="text-[#6E726A]" />
+          
         </label>
       </header>
 
