@@ -87,7 +87,6 @@ function SortSelect({ value, options, onChange }) {
           </option>
         ))}
       </select>
-      <ChevronDown size={12} className="text-[#6E726A]" />
     </label>
   );
 }
