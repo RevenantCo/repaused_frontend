@@ -109,7 +109,6 @@ export default function Resurrected() {
             <option value="flowers:desc">Most flowered</option>
             <option value="name:asc">A – Z</option>
           </select>
-          <ChevronDown size={12} className="text-[#6E726A]" />
         </label>
       </header>
 
